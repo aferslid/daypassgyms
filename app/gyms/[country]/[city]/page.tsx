@@ -263,6 +263,41 @@ function formatShower(gym: Gym) {
   return "Shower unknown";
 }
 
+const CITY_METADATA_TESTS: Record<
+  string,
+  { title: string; description: string }
+> = {
+  "KR:seoul": {
+    title: "Seoul Gym Day Passes from ₩15,000 | South Korea",
+    description:
+      "Compare gym day passes in Seoul from ₩15,000. See single-visit prices, showers, facilities and visitor access before you train.",
+  },
+
+  "TH:bangkok": {
+    title: "Bangkok Gym Day Passes from ฿300 | Thailand",
+    description:
+      "Compare gym day passes in Bangkok from ฿300. See single-visit prices, showers, facilities and visitor access before you train.",
+  },
+
+  "JP:tokyo": {
+    title: "Tokyo Gym Day Passes from ¥2,000 | Japan",
+    description:
+      "Compare gym day passes in Tokyo from ¥2,000. See single-visit prices, showers, facilities and visitor access before you train.",
+  },
+
+  "DK:copenhagen": {
+    title: "Copenhagen Gym Day Passes from 99 DKK | Denmark",
+    description:
+      "Compare gym day passes in Copenhagen from 99 DKK. See single-visit prices, showers, facilities and visitor access before you train.",
+  },
+
+  "FR:paris": {
+    title: "Paris Gym Day Passes from €11.99 | France",
+    description:
+      "Compare gym day passes in Paris from €11.99. See single-visit prices, showers, facilities and visitor access before you train.",
+  },
+};
+
 export async function generateMetadata({ params }: CityPageProps) {
   const { country, city } = await params;
 
@@ -289,14 +324,20 @@ export async function generateMetadata({ params }: CityPageProps) {
     )
     .join(" ");
 
+  const metadataTest =
+    CITY_METADATA_TESTS[
+      `${resolvedCountry.code}:${canonicalCitySlug}`
+    ];
+
   const title =
-  `${cityName} Gym Day Passes & Prices | ${countryName}`;
+    metadataTest?.title ??
+    `${cityName} Gym Day Passes & Prices | ${countryName}`;
 
   const socialTitle = `${title} | DayPassGyms`;
 
   const description =
-  `Compare gym day passes in ${cityName}, ${countryName}. See single-visit prices, showers, facilities and visitor access, and find where to train without a membership.`;
-
+    metadataTest?.description ??
+    `Compare gym day passes in ${cityName}, ${countryName}. See single-visit prices, showers, facilities and visitor access, and find where to train without a membership.`;
   const canonicalUrl =
     `https://www.daypassgyms.com/gyms/${resolvedCountry.canonicalSlug}/${canonicalCitySlug}`;
 
