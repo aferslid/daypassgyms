@@ -189,7 +189,12 @@ function getRegionFlagUrl(
 
 
 function resolveCountryFromSlug(slug: string) {
-  const normalizedSlug = slug.toLowerCase();
+  const rawSlug = slug.toLowerCase();
+
+  const normalizedSlug = rawSlug.replace(
+    /-\d{1,2}$/,
+    ""
+  );
 
   const specialCases: Record<string, string> = {
     "sint-maarten": "SX",
@@ -204,6 +209,7 @@ function resolveCountryFromSlug(slug: string) {
     wales: "GB",
     "the-netherlands": "NL",
     "cote-d-ivoire": "CI",
+    "c-te-d-ivoire": "CI",
     barhain: "BH",
   };
 
@@ -645,6 +651,7 @@ const regions = supportsRegions
           cities={cities}
           countryName={countryName}
           countrySlug={resolvedCountry.canonicalSlug}
+          countryCode={countryCode}
         />
         
       </section>

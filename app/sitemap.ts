@@ -3,6 +3,7 @@ import { supabase } from "@/lib/supabase";
 import { blogPosts } from "@/app/blog/posts";
 import countriesList from "world-countries";
 import { slugify } from "@/lib/slugify";
+import { resolveCitySlug } from "@/lib/cityAliases";
 export const revalidate = 86400;
 
 function getCountryName(code: string | null) {
@@ -199,7 +200,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
 
     if (countryName && gym.city) {
-      cities.add(`${slugify(countryName)}/${slugify(gym.city)}`);
+      cities.add(
+        `${slugify(countryName)}/${resolveCitySlug(
+          (gym.country || "").toUpperCase(),
+          slugify(gym.city)
+        )}`
+      );
     }
   });
 

@@ -9,6 +9,10 @@ import TravelGuides from "@/app/components/TravelGuides";
 import Breadcrumbs from "@/app/components/Breadcrumbs";
 import { slugify } from "@/lib/slugify";
 import {
+  resolveCitySlug,
+  legacySlugify,
+} from "@/lib/cityAliases";
+import {
   formatGymType,
   getGymTypeBadgeClass,
 } from "@/lib/gymType";
@@ -36,60 +40,6 @@ type Gym = {
   free_trial: boolean | null;
 };
 
-const CITY_SLUG_ALIASES: Record<string, Record<string, string>> = {
-  IT: {
-    roma: "rome",
-    milano: "milan",
-    napoli: "naples",
-  },
-
-  SE: {
-    goteborg: "gothenburg",
-    goeteborg: "gothenburg",
-  },
-
-  NO: {
-    troms: "tromso",
-    "mosj-en": "mosjoen",
-    "kv-fjord": "kvaefjord",
-    "b-rum": "baerum",
-    "s-rreisa": "sorreisa",
-    "sandnessj-en": "sandnessjoen",
-  },
-
-  CO: {
-    bogot: "bogota",
-    "medell-n": "medellin",
-  },
-
-  PL: {
-    "krak-w": "krakow",
-    "wa-brzych": "walbrzych",
-    "g-ogow": "glogow",
-    "p-ock": "plock",
-  },
-
-  ES: {
-    "m-laga": "malaga",
-  },
-
-  FR: {
-    chirolles: "echirolles",
-  },
-
-  GT: {
-    "santiago-atitl-n": "santiago-atitlan",
-  },
-
-  EC: {
-    "ba-os-de-agua-santa": "banos-de-agua-santa",
-    "monta-ita": "montanita",
-  },
-
-  NI: {
-    "le-n": "leon",
-  },
-};
 
 const REGION_NAMES: Record<string, Record<string, string>> = {
   US: {
@@ -174,16 +124,6 @@ const REGION_NAMES: Record<string, Record<string, string>> = {
   },
 };
 
-function resolveCitySlug(countryCode: string, citySlug: string) {
-  const normalizedCitySlug = citySlug
-    .toLowerCase()
-    .replace(/-3$/, "");
-
-  return (
-    CITY_SLUG_ALIASES[countryCode]?.[normalizedCitySlug] ||
-    normalizedCitySlug
-  );
-}
 
 
 function resolveCountryFromSlug(slug: string) {
@@ -202,6 +142,7 @@ function resolveCountryFromSlug(slug: string) {
     wales: "GB",
     "the-netherlands": "NL",
     "cote-d-ivoire": "CI",
+    "c-te-d-ivoire": "CI", // legacy slug (old slugify dropped the accent)
     barhain: "BH",
   };
 
@@ -517,8 +458,39 @@ export default async function CityPage({ params }: CityPageProps) {
   ]);
 
   if (!gyms || gyms.length === 0) {
-      notFound();
+    const countrySlug = resolvedCountry.canonicalSlug;
+    const requestedCity = city.toLowerCase();
+
+    // 1) Legacy slugs from the old slugify (accents dropped): "z-rich" -> "zurich".
+    const legacyCityName = countryCities
+      .map((row) => row.city)
+      .find(
+        (name): name is string =>
+          Boolean(name) && legacySlugify(name as string) === requestedCity
+      );
+
+    if (legacyCityName) {
+      const target = resolveCitySlug(
+        countryCode,
+        slugify(legacyCityName)
+      );
+
+      if (target && target !== requestedCity) {
+        permanentRedirect(`/gyms/${countrySlug}/${target}`);
+      }
     }
+
+    // 2) Legacy "-N" suffix (e.g. "brockville-4") -> base city.
+    const suffixed = requestedCity.match(/^(.+)-\d{1,2}$/);
+
+    if (suffixed) {
+      permanentRedirect(
+        `/gyms/${countrySlug}/${resolveCitySlug(countryCode, suffixed[1])}`
+      );
+    }
+
+    notFound();
+  }
 
   const cityRegionCode =
   gyms.find((gym) => gym.state_code)?.state_code?.toUpperCase() || null;
@@ -580,39 +552,6 @@ const breadcrumbStructuredData = {
       name: gym.name,
       url: `https://www.daypassgyms.com/gym/${slugify(gym.name)}-${gym.id}`,
     })),
-  };
-
-  const faqStructuredData = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: [
-      {
-        "@type": "Question",
-        name: `Can I get a gym day pass in ${cityName}?`,
-        acceptedAnswer: {
-          "@type": "Answer",
-          text: `Yes. DayPassGyms currently lists ${gyms.length} ${
-            gyms.length === 1 ? "gym" : "gyms"
-          } in ${cityName} with day-pass information.`,
-        },
-      },
-      {
-        "@type": "Question",
-        name: `How much does a gym day pass cost in ${cityName}?`,
-        acceptedAnswer: {
-          "@type": "Answer",
-          text: `Prices vary depending on the gym. Browse the listed gyms in ${cityName} to compare day pass prices.`,
-        },
-      },
-      {
-        "@type": "Question",
-        name: `Do gyms in ${cityName} have showers?`,
-        acceptedAnswer: {
-          "@type": "Answer",
-          text: `Some gyms provide showers and some do not. Shower information is shown when available.`,
-        },
-      },
-    ],
   };
 
   const priceRanges = Object.entries(
@@ -700,12 +639,6 @@ const relatedCities = Array.from(
       type="application/ld+json"
       dangerouslySetInnerHTML={{
         __html: JSON.stringify(itemListStructuredData),
-      }}
-    />
-    <script
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{
-        __html: JSON.stringify(faqStructuredData),
       }}
     />
     <script

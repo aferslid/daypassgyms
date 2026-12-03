@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import CitySearch from "./CitySearch";
 import { slugify } from "@/lib/slugify";
+import { resolveCitySlug } from "@/lib/cityAliases";
 
 type CityEntry = [string, number];
 
@@ -11,6 +12,7 @@ type Props = {
   cities: CityEntry[];
   countryName: string;
   countrySlug: string;
+  countryCode: string;
 };
 
 
@@ -18,6 +20,7 @@ export default function CitiesGrid({
   cities,
   countryName,
   countrySlug,
+  countryCode,
 }: Props) {
   const [query, setQuery] = useState("");
 
@@ -63,7 +66,10 @@ export default function CitiesGrid({
         {filteredCities.map(([city, count]) => (
           <Link
             key={city}
-            href={`/gyms/${countrySlug}/${slugify(city)}`}
+            href={`/gyms/${countrySlug}/${resolveCitySlug(
+              countryCode,
+              slugify(city)
+            )}`}
             className="group relative flex items-center justify-between overflow-hidden rounded-[10px] border border-[#EBEBEB] bg-white px-4 py-3 transition duration-150 hover:-translate-y-0.5 hover:border-[#C8F135]"
           >
             <span className="absolute inset-y-0 left-0 w-[3px] bg-[#C8F135] opacity-0 transition-opacity group-hover:opacity-100" />

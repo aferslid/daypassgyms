@@ -5,6 +5,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 
 import { supabase } from "@/lib/supabase";
 import { slugify } from "@/lib/slugify";
+import { resolveCitySlug } from "@/lib/cityAliases";
 import Header from "../../../../components/Header";
 import Footer from "@/app/components/Footer";
 import CitiesGrid from "@/app/components/CitiesGrid";
@@ -190,7 +191,15 @@ function resolveCountryFromSlug(slug: string) {
 }
 
 function resolveRegion(countryCode: string, regionSlug: string) {
-  return REGIONS[countryCode]?.[regionSlug.toLowerCase()] || null;
+  const normalizedSlug = regionSlug.toLowerCase();
+
+  return (
+    REGIONS[countryCode]?.[normalizedSlug] ||
+    REGIONS[countryCode]?.[
+      normalizedSlug.replace(/-\d{1,2}$/, "")
+    ] ||
+    null
+  );
 }
 
 export async function generateMetadata({
@@ -360,7 +369,10 @@ export default async function RegionPage({
       name: city.name,
       url:
         `https://www.daypassgyms.com/gyms/` +
-        `${resolvedCountry.canonicalSlug}/${slugify(city.name)}`,
+        `${resolvedCountry.canonicalSlug}/${resolveCitySlug(
+          resolvedCountry.code,
+          slugify(city.name)
+        )}`,
     })),
   };
 
@@ -533,11 +545,12 @@ export default async function RegionPage({
       {/* CITIES */}
     <section id="cities" className="mx-auto max-w-7xl px-6 py-14">
     <CitiesGrid
-        cities={cities.map(
+      cities={cities.map(
         (city) => [city.name, city.count] as [string, number]
-        )}
-        countryName={resolvedRegion.name}
-        countrySlug={resolvedCountry.canonicalSlug}
+      )}
+      countryName={resolvedRegion.name}
+      countrySlug={resolvedCountry.canonicalSlug}
+      countryCode={resolvedCountry.code}
     />
     </section>
 

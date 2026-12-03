@@ -12,6 +12,7 @@ import Breadcrumbs, {
   type BreadcrumbItem,
 } from "@/app/components/Breadcrumbs";
 import { slugify } from "@/lib/slugify";
+import { resolveCitySlug } from "@/lib/cityAliases";
 import {
   formatGymType,
   getGymTypeBadgeClass,
@@ -267,8 +268,11 @@ const description = isFreeTrialOnly
 }
 
 function getIdFromSlug(slug: string): number | null {
-  const parts = slug.split("-");
-  const id = Number(parts[parts.length - 1]);
+  // Legacy URLs look like "<name>-<id>-<n>" (e.g. puregym-ejbygade-159722-4).
+  // Read the real id, then the page 301s to the canonical slug.
+  const legacy = slug.match(/-(\d{5,})-\d{1,2}$/);
+  const raw = legacy ? legacy[1] : slug.split("-").pop();
+  const id = Number(raw);
 
   if (!Number.isSafeInteger(id) || id <= 0) {
     return null;
@@ -419,6 +423,16 @@ const countrySlug = slugify(countryName);
 
 const countryCode = typedGym.country?.toUpperCase() || null;
 
+const canonicalCitySlug =
+  typedGym.city && countryCode
+    ? resolveCitySlug(
+        countryCode,
+        slugify(typedGym.city)
+      )
+    : typedGym.city
+      ? slugify(typedGym.city)
+      : null;
+
 const gymRegionName =
   countryCode && typedGym.state_code
     ? REGION_NAMES[countryCode]?.[
@@ -451,10 +465,10 @@ if (typedGym.country && gymRegionName) {
   });
 }
 
-if (typedGym.country && typedGym.city) {
+if (typedGym.country && typedGym.city && canonicalCitySlug) {
   breadcrumbItems.push({
     label: typedGym.city,
-    href: `/gyms/${countrySlug}/${slugify(typedGym.city)}`,
+    href: `/gyms/${countrySlug}/${canonicalCitySlug}`,
   });
 }
 
@@ -1003,6 +1017,7 @@ const breadcrumbStructuredData = {
                       country: typedGym.country_full || typedGym.country || "",
                     },
                   }}
+                  rel="nofollow"
                   className="mt-4 inline-flex text-[13px] font-bold text-[#6F8700] hover:underline"
                 >
                   Suggest an update →
@@ -1074,9 +1089,7 @@ const breadcrumbStructuredData = {
                     </div>
 
                     <Link
-                      href={`/gyms/${slugify(
-                        typedGym.country_full || getCountryName(typedGym.country)
-                      )}/${slugify(typedGym.city)}`}
+                      href={`/gyms/${countrySlug}/${canonicalCitySlug}`}
                       className="text-[13px] font-bold text-[#111] hover:underline"
                     >
                       View all gym day passes in {typedGym.city} →
