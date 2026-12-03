@@ -561,7 +561,7 @@ const breadcrumbStructuredData = {
         "id, name, type, country, country_full, city, day_pass_price, day_pass_note, currency, shower, week_pass_price, free_trial"
       )
       .eq("country", typedGym.country)
-      .ilike("city", typedGym.city)
+      .eq("city", typedGym.city)
       .neq("id", typedGym.id)
       .order("id")
       .limit(4);
