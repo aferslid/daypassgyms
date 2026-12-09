@@ -219,25 +219,73 @@ const isFreeTrialOnly =
   gym.day_pass_note === "Free trial only" ||
   (gym.free_trial === true && !hasPaidPrice);
 
-const title = isFreeTrialOnly
-  ? `${gym.name} Free Trial${
-      titleLocation ? ` | ${titleLocation}` : ""
-    }`
-  : `${gym.name} Gym Day Pass${
-      titleLocation ? ` | ${titleLocation}` : ""
-    }`;
+const nameAlreadySaysGym =
+  /\b(gym|fitness)\b/i.test(gym.name);
+
+const dayPassLabel =
+  nameAlreadySaysGym ? "Day Pass" : "Gym Day Pass";
+
+const verifiedLabel = gym.price_verified_at
+  ? new Date(
+      `${gym.price_verified_at}T00:00:00`
+    ).toLocaleDateString("en-US", {
+      month: "short",
+      year: "numeric",
+    })
+  : null;
+
+let title: string;
+
+if (isFreeTrialOnly) {
+  const withLocation = titleLocation
+    ? `${gym.name} Free Trial | ${titleLocation}`
+    : `${gym.name} Free Trial`;
+
+  title =
+    withLocation.length <= 50
+      ? withLocation
+      : `${gym.name} Free Trial`;
+} else if (priceLabel) {
+  const withPrice =
+    `${gym.name} ${dayPassLabel}: ${priceLabel}`;
+
+  const withLocation = titleLocation
+    ? `${withPrice} | ${titleLocation}`
+    : withPrice;
+
+  if (withLocation.length <= 50) {
+    title = withLocation;
+  } else if (withPrice.length <= 50) {
+    title = withPrice;
+  } else {
+    title = `${gym.name} Day Pass: ${priceLabel}`;
+  }
+} else {
+  const withoutPrice =
+    `${gym.name} ${dayPassLabel} Price`;
+
+  const withLocation = titleLocation
+    ? `${withoutPrice} | ${titleLocation}`
+    : withoutPrice;
+
+  title =
+    withLocation.length <= 50
+      ? withLocation
+      : withoutPrice;
+}
 
 const description = isFreeTrialOnly
   ? `Free trial available at ${gym.name}${
       locationLabel ? ` in ${locationLabel}` : ""
-    }. Check trial access, facilities, showers, lockers and location before you train.`
+    }.${verifiedLabel ? ` Access checked ${verifiedLabel}.` : ""} See facilities, showers, lockers and visitor access.`
   : priceLabel
     ? `Gym day pass at ${gym.name}: ${priceLabel}${
         locationLabel ? ` in ${locationLabel}` : ""
-      }. Check facilities, showers, lockers and visitor access before you train.`
+      }.${verifiedLabel ? ` Price checked ${verifiedLabel}.` : ""} See facilities, showers, lockers and visitor access.`
     : `Find gym day pass information for ${gym.name}${
         locationLabel ? ` in ${locationLabel}` : ""
-      }. Check facilities, showers, lockers and visitor access before you train.`;
+      }.${verifiedLabel ? ` Access checked ${verifiedLabel}.` : ""} See facilities, showers, lockers and visitor access.`;
+    
   const canonicalSlug = `${slugify(gym.name)}-${gym.id}`;
 
   const canonicalUrl =
