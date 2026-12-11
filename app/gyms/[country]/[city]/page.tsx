@@ -227,12 +227,6 @@ const CITY_METADATA_TESTS: Record<
       "Compare gym day passes in Tokyo from ¥2,000. See single-visit prices, showers, facilities and visitor access before you train.",
   },
 
-  "DK:copenhagen": {
-    title: "Copenhagen Gym Day Passes from 99 DKK | Denmark",
-    description:
-      "Compare gym day passes in Copenhagen from 99 DKK. See single-visit prices, showers, facilities and visitor access before you train.",
-  },
-
   "FR:paris": {
     title: "Paris Gym Day Passes from €11.99 | France",
     description:

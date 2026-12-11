@@ -327,9 +327,10 @@ function getIdFromSlug(slug: string): number | null {
   }
 
   // Merged duplicate gym listings
-  const gymIdAliases: Record<number, number> = {
-    162146: 158504,
-  };
+    const gymIdAliases: Record<number, number> = {
+      162146: 158504,
+      159315: 157260,
+    };
 
   return gymIdAliases[id] ?? id;
 }
