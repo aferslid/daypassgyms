@@ -1,6 +1,41 @@
 // Shared by the city page and the sitemap, so both always agree on the canonical city slug.
 
 export const CITY_SLUG_ALIASES: Record<string, Record<string, string>> = {
+
+    AU: {
+        "airport-west": "melbourne",
+        armadale: "melbourne",
+        ashburton: "melbourne",
+        "bentleigh-east": "melbourne",
+        blackburn: "melbourne",
+        braybrook: "melbourne",
+        brunswick: "melbourne",
+        "brunswick-east": "melbourne",
+        camberwell: "melbourne",
+        "caulfield-south": "melbourne",
+        clayton: "melbourne",
+        dandenong: "melbourne",
+        derrimut: "melbourne",
+        fitzroy: "melbourne",
+        footscray: "melbourne",
+        "glen-waverley": "melbourne",
+        greensborough: "melbourne",
+        hampton: "melbourne",
+        heidelberg: "melbourne",
+        "meadow-heights": "melbourne",
+        "moonee-ponds": "melbourne",
+        mulgrave: "melbourne",
+        nunawading: "melbourne",
+        "oakleigh-east": "melbourne",
+        "oakleigh-south": "melbourne",
+        "port-melbourne": "melbourne",
+        ravenhall: "melbourne",
+        "south-yarra": "melbourne",
+        southbank: "melbourne",
+        thomastown: "melbourne",
+        "vermont-south": "melbourne",
+    },
+
   IT: {
     roma: "rome",
     milano: "milan",
