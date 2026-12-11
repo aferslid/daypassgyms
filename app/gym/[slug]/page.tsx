@@ -952,7 +952,23 @@ const breadcrumbStructuredData = {
 
             {typedGym.description ? (
               <p className="mt-5 whitespace-pre-line text-[14px] leading-relaxed text-[#666]">
-                {typedGym.description}
+                {typedGym.description
+                  .split(/(https:\/\/rangeathletic\.com\/gyms\?gym=[a-z0-9-]+)/g)
+                  .map((part, index) =>
+                    part.startsWith("https://rangeathletic.com/gyms?gym=") ? (
+                      <a
+                        key={index}
+                        href={part}
+                        target="_blank"
+                        rel="noopener noreferrer nofollow"
+                        className="text-blue-600 underline hover:text-blue-800"
+                      >
+                        View workout guide
+                      </a>
+                    ) : (
+                      part
+                    )
+                  )}
               </p>
             ) : (
               <p className="mt-5 text-[14px] text-[#999]">
