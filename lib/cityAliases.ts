@@ -2,6 +2,20 @@
 
 export const CITY_SLUG_ALIASES: Record<string, Record<string, string>> = {
 
+      SG: {
+        "alexandra-road": "singapore",
+        anchorpoint: "singapore",
+        bedok: "singapore",
+        geylang: "singapore",
+        habourfront: "singapore",
+        "jurong-point": "singapore",
+        katong: "singapore",
+        "new-tech-park": "singapore",
+        "potong-pasir": "singapore",
+        punggol: "singapore",
+        "zhenghua-community-club": "singapore",
+    },
+
     AU: {
         "airport-west": "melbourne",
         armadale: "melbourne",
