@@ -1,5 +1,6 @@
 export const revalidate = 86400;
 import Link from "next/link";
+import { cache } from "react";
 import { supabase } from "@/lib/supabase";
 import countriesList from "world-countries";
 import Footer from "@/app/components/Footer";
@@ -239,6 +240,98 @@ const CITY_METADATA_TESTS: Record<
   },
 };
 
+function getCityPriceRanges(gyms: Gym[]) {
+  const pricesByCurrency = new Map<string, number[]>();
+
+  for (const gym of gyms) {
+    const price = Number(gym.day_pass_price);
+
+    if (!Number.isFinite(price) || price <= 0) continue;
+
+    const currency =
+      gym.currency?.trim().toUpperCase() || "Unknown";
+
+    const prices = pricesByCurrency.get(currency) ?? [];
+
+    prices.push(price);
+    pricesByCurrency.set(currency, prices);
+  }
+
+  return Array.from(
+    pricesByCurrency,
+    ([currency, prices]) => ({
+      currency,
+      min: Math.min(...prices),
+      max: Math.max(...prices),
+    })
+  );
+}
+
+function getCityMetadataCopy(
+  cityName: string,
+  countryName: string,
+  gyms: Gym[]
+) {
+  const count = gyms.length;
+
+  if (count === 0) {
+    return {
+      title: `${cityName} Gym Day Passes & Prices | ${countryName}`,
+      description:
+        `Compare gym day passes in ${cityName}, ${countryName}. See prices, facilities and visitor access.`,
+    };
+  }
+
+  const ranges = getCityPriceRanges(gyms);
+
+  const knownRanges = ranges.filter(
+    ({ currency }) => /^[A-Z]{3}$/.test(currency)
+  );
+
+  const formatter = new Intl.NumberFormat("en", {
+    maximumFractionDigits: 3,
+  });
+
+  const title =
+    `${cityName} Gym Day Passes – ${count} ${count === 1 ? "Gym" : "Gyms"}`;
+
+  const intro =
+    count === 1
+      ? `Find a gym in ${cityName}, ${countryName}.`
+      : `Compare ${count} gyms in ${cityName}, ${countryName}.`;
+
+  let priceText = "";
+
+  if (ranges.length === 1 && knownRanges.length === 1) {
+    const { currency, min, max } = knownRanges[0];
+
+    const low = formatter.format(min);
+    const high = formatter.format(max);
+
+    priceText =
+      min === max
+        ? `Listed day pass price: ${low} ${currency}.`
+        : `Day passes from ${low} to ${high} ${currency}.`;
+  } else if (knownRanges.length > 1) {
+    priceText = "Compare day pass prices by currency.";
+  } else if (
+    ranges.length === 0 &&
+    gyms.some((gym) => gym.free_trial === true)
+  ) {
+    priceText = "Free trials available.";
+  }
+
+  const description = [
+    intro,
+    priceText,
+    "Check prices, facilities and visitor access before you train.",
+  ]
+    .filter(Boolean)
+    .join(" ");
+
+  return { title, description };
+}
+
 export async function generateMetadata({ params }: CityPageProps) {
   const { country, city } = await params;
 
@@ -270,15 +363,25 @@ export async function generateMetadata({ params }: CityPageProps) {
       `${resolvedCountry.code}:${canonicalCitySlug}`
     ];
 
-  const title =
-    metadataTest?.title ??
-    `${cityName} Gym Day Passes & Prices | ${countryName}`;
+   const metadataGyms =
+      !metadataTest &&
+      city.toLowerCase() === canonicalCitySlug &&
+      country.toLowerCase() === resolvedCountry.canonicalSlug
+        ? await fetchCityGyms(
+            resolvedCountry.code,
+            canonicalCitySlug
+          )
+        : [];
 
-  const socialTitle = `${title} | DayPassGyms`;
+    const { title, description } =
+      metadataTest ??
+      getCityMetadataCopy(
+        cityName,
+        countryName,
+        metadataGyms
+      );
 
-  const description =
-    metadataTest?.description ??
-    `Compare gym day passes in ${cityName}, ${countryName}. See single-visit prices, showers, facilities and visitor access, and find where to train without a membership.`;
+    const socialTitle = `${title} | DayPassGyms`;
   const canonicalUrl =
     `https://www.daypassgyms.com/gyms/${resolvedCountry.canonicalSlug}/${canonicalCitySlug}`;
 
@@ -315,7 +418,7 @@ export async function generateMetadata({ params }: CityPageProps) {
   };
 }
 
-async function fetchCityGyms(
+async function fetchCityGymsUncached(
   countryCode: string | null,
   citySlug: string
 ): Promise<Gym[]> {
@@ -389,6 +492,8 @@ async function fetchCityGyms(
 
   return (data || []) as Gym[];
 }
+
+const fetchCityGyms = cache(fetchCityGymsUncached);
 
 async function fetchCountryCities(
   countryCode: string | null
@@ -554,23 +659,7 @@ const breadcrumbStructuredData = {
     })),
   };
 
-  const priceRanges = Object.entries(
-  (gyms || []).reduce((acc, gym) => {
-    const price = Number(gym.day_pass_price);
-    const currency = gym.currency || "Unknown";
-
-    if (isNaN(price) || price <= 0) return acc;
-
-    if (!acc[currency]) acc[currency] = [];
-    acc[currency].push(price);
-
-    return acc;
-  }, {} as Record<string, number[]>)
-).map(([currency, prices]) => ({
-  currency,
-  min: Math.min(...prices),
-  max: Math.max(...prices),
-}));
+const priceRanges = getCityPriceRanges(gyms);
 
 const hasFreeTrialOnly = gyms.some(
   (gym) =>
