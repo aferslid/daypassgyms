@@ -87,6 +87,15 @@ export const CITY_SLUG_ALIASES: Record<string, Record<string, string>> = {
         "victoria-park": "perth",
         "west-leederville": "perth",
         willetton: "perth",
+            // Adelaide suburbs
+        "gepps-cross": "adelaide",
+        magill: "adelaide",
+        "mawson-lakes": "adelaide",
+        norwood: "adelaide",
+        "port-adelaide": "adelaide",
+        thebarton: "adelaide",
+        welland: "adelaide",
+        "windsor-gardens": "adelaide",
     },
 
   IT: {
