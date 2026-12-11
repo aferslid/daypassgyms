@@ -134,6 +134,10 @@ function resolveCountryFromSlug(slug: string) {
     "sint-maarten": "SX",
     "saint-maarten": "SX",
     "saint-martin": "MF",
+    "fiji-islands": "FJ",
+    "estona": "EE",
+    "cura-ao": "CW",
+    "bonaire": "BQ",
 
     turkey: "TR",
     turkiye: "TR",
@@ -170,7 +174,10 @@ function resolveCountryFromSlug(slug: string) {
   return {
     code: country.cca2.toUpperCase(),
     name: country.name.common,
-    canonicalSlug: slugify(country.name.common),
+    canonicalSlug:
+      country.cca2.toUpperCase() === "BQ"
+        ? "bonaire"
+        : slugify(country.name.common),
   };
 }
 

@@ -194,6 +194,11 @@ export const CITY_SLUG_ALIASES: Record<string, Record<string, string>> = {
         "pacific-pines": "gold-coast",
         pimpama: "gold-coast",
         "runaway-bay": "gold-coast",
+        // Legacy city URLs
+        rome: "roma",
+        "manunda-cairns": "cairns",
+        "parkwood-gold-coast": "gold-coast",
+        "kenmore-brisbane": "brisbane",
     },
 
   IT: {
@@ -221,10 +226,12 @@ export const CITY_SLUG_ALIASES: Record<string, Record<string, string>> = {
     "wa-brzych": "walbrzych",
     "g-ogow": "glogow",
     "p-ock": "plock",
+    "be-chatow": "belchatow",
   },
 
   ES: {
     "m-laga": "malaga",
+    "val-ncia": "valencia",
   },
 
   FR: {
@@ -239,6 +246,10 @@ export const CITY_SLUG_ALIASES: Record<string, Record<string, string>> = {
   NI: {
     "le-n": "leon",
   },
+
+  NZ: {
+    "shirley-christchurch": "christchurch",
+    },
 };
 
 export function resolveCitySlug(countryCode: string, citySlug: string) {
