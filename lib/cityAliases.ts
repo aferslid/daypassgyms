@@ -2,6 +2,51 @@
 
 export const CITY_SLUG_ALIASES: Record<string, Record<string, string>> = {
 
+      CL: {
+        // Santiago districts
+        cerrillos: "santiago",
+        "estacion-central": "santiago",
+        "estaci-n-central": "santiago",
+        huechuraba: "santiago",
+        independencia: "santiago",
+        "la-florida": "santiago",
+        "la-reina": "santiago",
+        "las-condes": "santiago",
+        "lo-barnechea": "santiago",
+        "lo-prado": "santiago",
+        maipu: "santiago",
+        maip: "santiago",
+        nunoa: "santiago",
+        "u-oa": "santiago",
+        "pedro-aguirre-cerda": "santiago",
+        penalolen: "santiago",
+        "pe-alol-n": "santiago",
+        providencia: "santiago",
+        pudahuel: "santiago",
+        quilicura: "santiago",
+        recoleta: "santiago",
+        renca: "santiago",
+        "san-miguel": "santiago",
+        vitacura: "santiago",
+    },
+
+      SE: {
+        goteborg: "gothenburg",
+        goeteborg: "gothenburg",
+
+        // Stockholm districts
+        solna: "stockholm",
+        tukholma: "stockholm",
+        alvsjo: "stockholm",
+        lvsj: "stockholm",
+        farsta: "stockholm",
+        kista: "stockholm",
+        spanga: "stockholm",
+        "sp-nga": "stockholm",
+        vallingby: "stockholm",
+        "v-llingby": "stockholm",
+    },
+
         DK: {
             // Copenhagen districts
             "2300-copenhagen-s": "copenhagen",
