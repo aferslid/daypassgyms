@@ -12,7 +12,8 @@ function getCountryName(code: string | null) {
   const specialCases: Record<string, string> = {
     SX: "Sint Maarten",
     MF: "Saint Martin",
-    TR: "Turkey",
+    TR: "Türkiye",
+    BQ: "Bonaire",
   };
 
   if (specialCases[code.toUpperCase()]) {

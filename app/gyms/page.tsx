@@ -57,9 +57,10 @@ function getFlagUrl(code: string) {
 
 function normalizeCountryName(code: string, name: string) {
   const specialCases: Record<string, string> = {
-    TR: "Turkey",
+    TR: "Türkiye",
     SX: "Sint Maarten",
     MF: "Saint Martin",
+    BQ: "Bonaire",
   };
 
   return specialCases[code.toUpperCase()] || name;
