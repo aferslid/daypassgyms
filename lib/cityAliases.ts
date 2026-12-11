@@ -182,11 +182,6 @@ export const CITY_SLUG_ALIASES: Record<string, Record<string, string>> = {
     napoli: "naples",
   },
 
-  SE: {
-    goteborg: "gothenburg",
-    goeteborg: "gothenburg",
-  },
-
   NO: {
     troms: "tromso",
     "mosj-en": "mosjoen",
