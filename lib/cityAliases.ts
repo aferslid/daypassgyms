@@ -70,6 +70,23 @@ export const CITY_SLUG_ALIASES: Record<string, Record<string, string>> = {
         sunnybank: "brisbane",
         "upper-kedron": "brisbane",
         woolloongabba: "brisbane",
+            // Perth suburbs
+        bayswater: "perth",
+        "bibra-lake": "perth",
+        "canning-vale": "perth",
+        claremont: "perth",
+        "cockburn-central": "perth",
+        dianella: "perth",
+        duncraig: "perth",
+        jandakot: "perth",
+        mirrabooka: "perth",
+        "mount-hawthorn": "perth",
+        myaree: "perth",
+        "osborne-park": "perth",
+        "south-perth": "perth",
+        "victoria-park": "perth",
+        "west-leederville": "perth",
+        willetton: "perth",
     },
 
   IT: {
