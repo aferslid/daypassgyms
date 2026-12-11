@@ -96,6 +96,13 @@ export const CITY_SLUG_ALIASES: Record<string, Record<string, string>> = {
         thebarton: "adelaide",
         welland: "adelaide",
         "windsor-gardens": "adelaide",
+            // Gold Coast suburbs
+        ormeau: "gold-coast",
+        carrara: "gold-coast",
+        oxenford: "gold-coast",
+        "pacific-pines": "gold-coast",
+        pimpama: "gold-coast",
+        "runaway-bay": "gold-coast",
     },
 
   IT: {
