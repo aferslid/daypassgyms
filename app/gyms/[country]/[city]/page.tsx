@@ -208,31 +208,7 @@ function formatShower(gym: Gym) {
 const CITY_METADATA_TESTS: Record<
   string,
   { title: string; description: string }
-> = {
-  "KR:seoul": {
-    title: "Seoul Gym Day Passes from ₩15,000 | South Korea",
-    description:
-      "Compare gym day passes in Seoul from ₩15,000. See single-visit prices, showers, facilities and visitor access before you train.",
-  },
-
-  "TH:bangkok": {
-    title: "Bangkok Gym Day Passes from ฿300 | Thailand",
-    description:
-      "Compare gym day passes in Bangkok from ฿300. See single-visit prices, showers, facilities and visitor access before you train.",
-  },
-
-  "JP:tokyo": {
-    title: "Tokyo Gym Day Passes from ¥2,000 | Japan",
-    description:
-      "Compare gym day passes in Tokyo from ¥2,000. See single-visit prices, showers, facilities and visitor access before you train.",
-  },
-
-  "FR:paris": {
-    title: "Paris Gym Day Passes from €11.99 | France",
-    description:
-      "Compare gym day passes in Paris from €11.99. See single-visit prices, showers, facilities and visitor access before you train.",
-  },
-};
+> = {};
 
 function getCityPriceRanges(gyms: Gym[]) {
   const pricesByCurrency = new Map<string, number[]>();

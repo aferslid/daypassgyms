@@ -35,6 +35,14 @@ const partners = [
     description:
       "NomadWay connects digital nomads and remote workers through local communities, events and useful services around the world.",
   },
+  {
+    name: "Range Athletic",
+    logo: "/partners/rangeathletic.png",
+    url: "https://rangeathletic.com/",
+    category: "Fitness & training",
+    description:
+      "Range Athletic helps traveling lifters stay consistent with tailored workouts based on the equipment available at each gym.",
+  },
 ];
 
 export default function PartnershipsPage() {
