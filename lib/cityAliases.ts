@@ -2,6 +2,26 @@
 
 export const CITY_SLUG_ALIASES: Record<string, Record<string, string>> = {
 
+      PT: {
+        // Lisbon suburbs
+        alfragide: "lisbon",
+        amadora: "lisbon",
+        carnaxide: "lisbon",
+        "linda-a-velha": "lisbon",
+        odivelas: "lisbon",
+        sacavem: "lisbon",
+        "sacav-m": "lisbon",
+    },
+
+      GT: {
+            "santiago-atitl-n": "santiago-atitlan",
+
+            // Guatemala City suburbs
+            mixco: "guatemala-city",
+            "villa-nueva": "guatemala-city",
+            "san-miguel-petapa": "guatemala-city",
+        },
+
       CL: {
         // Santiago districts
         cerrillos: "santiago",
@@ -209,10 +229,6 @@ export const CITY_SLUG_ALIASES: Record<string, Record<string, string>> = {
 
   FR: {
     chirolles: "echirolles",
-  },
-
-  GT: {
-    "santiago-atitl-n": "santiago-atitlan",
   },
 
   EC: {
