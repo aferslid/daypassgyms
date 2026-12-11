@@ -55,6 +55,21 @@ export const CITY_SLUG_ALIASES: Record<string, Record<string, string>> = {
         "st-ives": "sydney",
         "taren-point": "sydney",
         yagoona: "sydney",
+            // Brisbane suburbs
+        "arana-hills": "brisbane",
+        banyo: "brisbane",
+        bellbowrie: "brisbane",
+        carina: "brisbane",
+        fairfield: "brisbane",
+        moorooka: "brisbane",
+        morningside: "brisbane",
+        "mt-ommaney": "brisbane",
+        "new-farm": "brisbane",
+        rochedale: "brisbane",
+        "spring-hill": "brisbane",
+        sunnybank: "brisbane",
+        "upper-kedron": "brisbane",
+        woolloongabba: "brisbane",
     },
 
   IT: {
