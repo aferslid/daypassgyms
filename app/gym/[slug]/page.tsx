@@ -330,6 +330,7 @@ function getIdFromSlug(slug: string): number | null {
     const gymIdAliases: Record<number, number> = {
       162146: 158504,
       159315: 157260,
+      157397: 158335,
     };
 
   return gymIdAliases[id] ?? id;
