@@ -2,6 +2,18 @@
 
 export const CITY_SLUG_ALIASES: Record<string, Record<string, string>> = {
 
+        DK: {
+            // Copenhagen districts
+            "2300-copenhagen-s": "copenhagen",
+            bronshoj: "copenhagen",
+            "br-nsh-j": "copenhagen",
+            frederiksberg: "copenhagen",
+            valby: "copenhagen",
+            vanlose: "copenhagen",
+            vanloese: "copenhagen",
+            "vanl-se": "copenhagen",
+        },
+
       SG: {
         "alexandra-road": "singapore",
         anchorpoint: "singapore",
