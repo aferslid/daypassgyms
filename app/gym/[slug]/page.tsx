@@ -21,6 +21,7 @@ import TrackedOutboundLink from "@/app/components/TrackedOutboundLink";
 import { SiGooglemaps } from "react-icons/si";
 import { FaInstagram, FaPhone, FaGlobe, FaFacebook } from "react-icons/fa";
 import { cache } from "react";
+import { unstable_cache } from "next/cache";
 
 type GymPageProps = {
   params: Promise<{
@@ -177,6 +178,32 @@ const REGION_NAMES: Record<string, Record<string, string>> = {
     NT: "Northern Territory",
   },
 };
+
+const fetchRelatedGyms = unstable_cache(
+  async (
+    country: string,
+    city: string
+  ): Promise<RelatedGym[]> => {
+    const { data, error } = await supabase
+      .from("spots")
+      .select(
+        "id, name, type, country, country_full, city, day_pass_price, day_pass_note, currency, shower, week_pass_price, free_trial"
+      )
+      .eq("country", country)
+      .eq("city", city)
+      .order("id")
+      .limit(5);
+
+    if (error) throw error;
+
+    return (data || []) as RelatedGym[];
+  },
+  ["related-gyms-v1"],
+  {
+    revalidate: 86400,
+    tags: ["related-gyms"],
+  }
+);
 
 
 export async function generateMetadata({ params }: GymPageProps) {
@@ -627,22 +654,22 @@ const breadcrumbStructuredData = {
 
   const cityGyms: RelatedGym[] = [];
 
-  if (typedGym.country && typedGym.city) {
-    const { data: cityResults, error: cityError } = await supabase
-      .from("spots")
-      .select(
-        "id, name, type, country, country_full, city, day_pass_price, day_pass_note, currency, shower, week_pass_price, free_trial"
-      )
-      .eq("country", typedGym.country)
-      .eq("city", typedGym.city)
-      .neq("id", typedGym.id)
-      .order("id")
-      .limit(4);
+if (typedGym.country && typedGym.city) {
+  try {
+    const related = await fetchRelatedGyms(
+      typedGym.country,
+      typedGym.city
+    );
 
-    if (!cityError && cityResults) {
-      cityGyms.push(...(cityResults as RelatedGym[]));
-    }
+    cityGyms.push(
+      ...related
+        .filter((gym) => gym.id !== typedGym.id)
+        .slice(0, 4)
+    );
+  } catch (error) {
+    console.error("Related gyms error:", error);
   }
+}
 
   const gymImageUrl = `/images/gyms/${slug}.jpg`;
 
