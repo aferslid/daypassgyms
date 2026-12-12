@@ -223,26 +223,34 @@ function getCityPriceRanges(gyms: Gym[]) {
 
   for (const gym of gyms) {
     const price = Number(gym.day_pass_price);
+    const currency = gym.currency?.trim().toUpperCase();
 
-    if (!Number.isFinite(price) || price <= 0) continue;
-
-    const currency =
-      gym.currency?.trim().toUpperCase() || "Unknown";
+    if (!Number.isFinite(price) || price <= 0 || !currency) {
+      continue;
+    }
 
     const prices = pricesByCurrency.get(currency) ?? [];
-
     prices.push(price);
     pricesByCurrency.set(currency, prices);
   }
 
-  return Array.from(
-    pricesByCurrency,
-    ([currency, prices]) => ({
+  return Array.from(pricesByCurrency, ([currency, prices]) => {
+    const sorted = [...prices].sort((a, b) => a - b);
+    const mid = Math.floor(sorted.length / 2);
+
+    const median =
+      sorted.length % 2 === 0
+        ? (sorted[mid - 1] + sorted[mid]) / 2
+        : sorted[mid];
+
+    return {
       currency,
-      min: Math.min(...prices),
-      max: Math.max(...prices),
-    })
-  );
+      min: sorted[0],
+      max: sorted[sorted.length - 1],
+      median,
+      count: sorted.length,
+    };
+  });
 }
 
 function getCityMetadataCopy(
@@ -648,6 +656,19 @@ const breadcrumbStructuredData = {
 
 const priceRanges = getCityPriceRanges(gyms);
 
+const freeTrialCount = gyms.filter(
+  (gym) => gym.free_trial === true
+).length;
+
+const showerCount = gyms.filter(
+  (gym) => gym.shower === true
+).length;
+
+const formatAmount = (value: number) =>
+  new Intl.NumberFormat("en-US", {
+    maximumFractionDigits: 2,
+  }).format(value);
+
 const hasFreeTrialOnly = gyms.some(
   (gym) =>
     gym.free_trial === true &&
@@ -894,13 +915,68 @@ const relatedCities = Array.from(
                                       in {cityName}, {countryName} with day-pass information.
                                     </p>
 
-                                    {priceRangeText !== "Unknown" && (
-                                      <p>
-                                        Current listed day-pass pricing in {cityName}:{" "}
-                                        <strong className="text-[#0C0C0C]">{priceRangeText}</strong>.
-                                        Prices and access conditions can vary by gym, so check the
-                                        individual listing before visiting.
-                                      </p>
+                                    {priceRanges.length > 0 && (
+                                      <>
+                                        <h3 className="pt-4 text-[20px] font-extrabold text-[#111]">
+                                          How much does a gym day pass cost in {cityName}?
+                                        </h3>
+
+                                        {priceRanges.map((range) => (
+                                          <p key={range.currency}>
+                                            {range.count === 1 ? (
+                                              <>
+                                                The listed day-pass price is{" "}
+                                                <strong className="text-[#111]">
+                                                  {formatAmount(range.median)} {range.currency}
+                                                </strong>.
+                                              </>
+                                            ) : (
+                                              <>
+                                                Based on {range.count} listed paid day-pass prices,
+                                                the median price is{" "}
+                                                <strong className="text-[#111]">
+                                                  {formatAmount(range.median)} {range.currency}
+                                                </strong>.
+                                                {" "}
+                                                {range.min !== range.max && (
+                                                  <>
+                                                    Prices range from {formatAmount(range.min)} to{" "}
+                                                    {formatAmount(range.max)} {range.currency}.
+                                                  </>
+                                                )}
+                                              </>
+                                            )}
+                                          </p>
+                                        ))}
+                                      </>
+                                    )}
+
+                                    {freeTrialCount > 0 && (
+                                      <>
+                                        <h3 className="pt-4 text-[20px] font-extrabold text-[#111]">
+                                          Free gym trials in {cityName}
+                                        </h3>
+
+                                        <p>
+                                          {freeTrialCount}{" "}
+                                          {freeTrialCount === 1 ? "gym reports" : "gyms report"}{" "}
+                                          a free-trial offer. Check eligibility and visitor
+                                          conditions before your visit.
+                                        </p>
+                                      </>
+                                    )}
+
+                                    {showerCount > 0 && (
+                                      <>
+                                        <h3 className="pt-4 text-[20px] font-extrabold text-[#111]">
+                                          Gyms with showers in {cityName}
+                                        </h3>
+
+                                        <p>
+                                          {showerCount} out of {gyms.length} listed gyms have
+                                          confirmed shower facilities.
+                                        </p>
+                                      </>
                                     )}
 
                                     <p>
