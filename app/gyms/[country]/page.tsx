@@ -33,6 +33,7 @@ type Gym = {
   day_pass_price: number | null;
   currency: string | null;
   shower: boolean | null;
+  free_trial: boolean | null;
 };
 
 const REGION_NAMES: Record<string, Record<string, string>> = {
@@ -333,7 +334,7 @@ async function fetchAllCountryGyms(countryCode: string | null): Promise<Gym[]> {
     const { data, error } = await supabase
       .from("spots")
       .select(
-        "id, name, type, description, country, city, state_code, photo_url, day_pass_price, currency, shower"
+        "id, name, type, description, country, city, state_code, photo_url, day_pass_price, currency, shower, free_trial"
       )
       .eq("country", countryCode)
       .order("name")
@@ -422,22 +423,53 @@ const regions = supportsRegions
         .filter((gym): gym is Gym => Boolean(gym));
 
   const priceRanges = Object.entries(
-    (gyms || []).reduce((acc, gym) => {
-      const price = Number(gym.day_pass_price);
-      const currency = gym.currency || "Unknown";
+    gyms.reduce((acc, gym) => {
+      if (gym.day_pass_price === null || !gym.currency?.trim()) {
+        return acc;
+      }
 
-      if (isNaN(price) || price <= 0) return acc;
+      const price = Number(gym.day_pass_price);
+      const currency = gym.currency.trim().toUpperCase();
+
+      if (!Number.isFinite(price) || price <= 0) {
+        return acc;
+      }
 
       if (!acc[currency]) acc[currency] = [];
       acc[currency].push(price);
 
       return acc;
     }, {} as Record<string, number[]>)
-  ).map(([currency, prices]) => ({
-    currency,
-    min: Math.min(...prices),
-    max: Math.max(...prices),
-  }));
+  ).map(([currency, prices]) => {
+    const sorted = [...prices].sort((a, b) => a - b);
+    const mid = Math.floor(sorted.length / 2);
+
+    const median =
+      sorted.length % 2 === 0
+        ? (sorted[mid - 1] + sorted[mid]) / 2
+        : sorted[mid];
+
+    return {
+      currency,
+      min: sorted[0],
+      max: sorted[sorted.length - 1],
+      median,
+      count: sorted.length,
+    };
+  });
+
+  const freeTrialCount = gyms.filter(
+    (gym) => gym.free_trial === true
+  ).length;
+
+  const showerCount = gyms.filter(
+    (gym) => gym.shower === true
+  ).length;
+
+  const formatAmount = (value: number) =>
+    new Intl.NumberFormat("en-US", {
+      maximumFractionDigits: 2,
+    }).format(value);
 
   const priceRangeText =
     priceRanges.length > 0
@@ -767,6 +799,87 @@ const regions = supportsRegions
                             Browse the city directories and gym listings above to compare
                             prices and facilities before choosing where to work out.
                           </p>
+                          {priceRanges.length > 0 && (
+                            <>
+                              <h3 className="pt-4 text-[20px] font-extrabold text-[#111]">
+                                How much does a gym day pass cost in {countryName}?
+                              </h3>
+
+                              {priceRanges.map((range) => (
+                                <p key={range.currency}>
+                                  Based on {range.count} listed paid day-pass{" "}
+                                  {range.count === 1 ? "price" : "prices"}, the median
+                                  price is{" "}
+                                  <strong className="text-[#111]">
+                                    {formatAmount(range.median)} {range.currency}
+                                  </strong>
+                                  .{" "}
+                                  {range.min !== range.max && (
+                                    <>
+                                      Listed prices range from {formatAmount(range.min)} to{" "}
+                                      {formatAmount(range.max)} {range.currency}.
+                                    </>
+                                  )}
+                                </p>
+                              ))}
+                            </>
+                          )}
+
+                          {cities.length > 1 && (
+                            <>
+                              <h3 className="pt-4 text-[20px] font-extrabold text-[#111]">
+                                Cities with the most gym listings in {countryName}
+                              </h3>
+
+                              <div className="space-y-3">
+                                {cities.slice(0, 6).map(([city, count]) => (
+                                  <div key={city} className="flex items-center gap-3">
+                                    <span className="w-28 shrink-0 text-[13px] font-semibold">
+                                      {city}
+                                    </span>
+
+                                    <div className="h-2 flex-1 overflow-hidden rounded-full bg-[#EEEEEA]">
+                                      <div
+                                        className="h-full rounded-full bg-[#8BAA00]"
+                                        style={{
+                                          width: `${(count / cities[0][1]) * 100}%`,
+                                        }}
+                                      />
+                                    </div>
+
+                                    <span className="text-[13px] font-bold">
+                                      {count}
+                                    </span>
+                                  </div>
+                                ))}
+                              </div>
+                            </>
+                          )}
+
+                          {(freeTrialCount > 0 || showerCount > 0) && (
+                            <>
+                              <h3 className="pt-4 text-[20px] font-extrabold text-[#111]">
+                                Free trials and gym facilities in {countryName}
+                              </h3>
+
+                              {freeTrialCount > 0 && (
+                                <p>
+                                  {freeTrialCount}{" "}
+                                  {freeTrialCount === 1 ? "gym reports" : "gyms report"}{" "}
+                                  a free-trial offer. Check eligibility and visitor
+                                  conditions before your visit.
+                                </p>
+                              )}
+
+                              {showerCount > 0 && (
+                                <p>
+                                  {showerCount} listed{" "}
+                                  {showerCount === 1 ? "gym has" : "gyms have"}{" "}
+                                  confirmed shower facilities.
+                                </p>
+                              )}
+                            </>
+                          )}
                         </div>
 
                         <Link
