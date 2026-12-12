@@ -5,6 +5,7 @@ import Footer from "@/app/components/Footer";
 import Header from "./components/Header";
 import countriesList from "world-countries";
 import { slugify } from "@/lib/slugify";
+import { unstable_cache } from "next/cache";
 
 export const revalidate = 3600;
 
@@ -53,7 +54,7 @@ type DirectoryStat = {
   city_count: number;
 };
 
-async function fetchDirectoryStats(): Promise<DirectoryStat[]> {
+async function fetchDirectoryStatsUncached(): Promise<DirectoryStat[]> {
   const { data, error } = await supabase.rpc("get_directory_stats");
 
   if (error) {
@@ -69,6 +70,15 @@ async function fetchDirectoryStats(): Promise<DirectoryStat[]> {
     })
   );
 }
+
+const fetchDirectoryStats = unstable_cache(
+  fetchDirectoryStatsUncached,
+  ["directory-stats-v1"],
+  {
+    revalidate: 3600,
+    tags: ["directory-stats"],
+  }
+);
 
 export default async function Home() {
   const stats = await fetchDirectoryStats();

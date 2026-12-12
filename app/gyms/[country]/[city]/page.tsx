@@ -9,6 +9,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import TravelGuides from "@/app/components/TravelGuides";
 import Breadcrumbs from "@/app/components/Breadcrumbs";
 import { slugify } from "@/lib/slugify";
+import { unstable_cache } from "next/cache";
 import {
   resolveCitySlug,
   legacySlugify,
@@ -472,7 +473,7 @@ async function fetchCityGymsUncached(
 
 const fetchCityGyms = cache(fetchCityGymsUncached);
 
-async function fetchCountryCities(
+async function fetchCountryCitiesUncached(
   countryCode: string | null
 ): Promise<{ city: string | null }[]> {
   if (!countryCode) return [];
@@ -499,6 +500,15 @@ async function fetchCountryCities(
 
   return rows;
 }
+
+const fetchCountryCities = unstable_cache(
+  fetchCountryCitiesUncached,
+  ["country-cities-v1"],
+  {
+    revalidate: 86400,
+    tags: ["country-cities"],
+  }
+);
 
 export default async function CityPage({ params }: CityPageProps) {
   const { country, city } = await params;
