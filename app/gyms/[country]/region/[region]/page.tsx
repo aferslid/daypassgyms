@@ -5,7 +5,10 @@ import { notFound, permanentRedirect } from "next/navigation";
 
 import { supabase } from "@/lib/supabase";
 import { slugify } from "@/lib/slugify";
-import { resolveCitySlug } from "@/lib/cityAliases";
+import {
+  resolveCitySlug,
+  groupCanonicalCities,
+} from "@/lib/cityAliases";
 import Header from "../../../../components/Header";
 import Footer from "@/app/components/Footer";
 import CitiesGrid from "@/app/components/CitiesGrid";
@@ -318,36 +321,13 @@ export default async function RegionPage({
     notFound();
   }
 
-  const cityMap = new Map<
-    string,
-    {
-      name: string;
-      count: number;
-    }
-  >();
-
-  gyms.forEach((gym) => {
-    if (!gym.city) return;
-
-    const key = gym.city.trim().toLowerCase();
-
-    const existing = cityMap.get(key);
-
-    if (existing) {
-      existing.count += 1;
-    } else {
-      cityMap.set(key, {
-        name: gym.city.trim(),
-        count: 1,
-      });
-    }
-  });
-
-  const cities = Array.from(cityMap.values()).sort(
-    (a, b) =>
-      b.count - a.count ||
-      a.name.localeCompare(b.name)
-  );
+  const cities = groupCanonicalCities(
+    resolvedCountry.code,
+    gyms
+  ).map(([name, count]) => ({
+    name,
+    count,
+  }));
 
   const cityCount = cities.length;
   const gymCount = gyms.length;

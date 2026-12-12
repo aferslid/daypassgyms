@@ -1,5 +1,65 @@
 // Shared by the city page and the sitemap, so both always agree on the canonical city slug.
 
+import { slugify } from "./slugify";
+
+export function groupCanonicalCities(
+  countryCode: string,
+  rows: { city: string | null }[]
+): [string, number][] {
+  const groups = new Map<
+    string,
+    { name: string; count: number }
+  >();
+
+  for (const row of rows) {
+    if (!row.city?.trim()) continue;
+
+    const rawSlug = slugify(row.city);
+    if (!rawSlug) continue;
+
+    const canonicalSlug = resolveCitySlug(
+      countryCode,
+      rawSlug
+    );
+
+    const existing = groups.get(canonicalSlug);
+
+    const name =
+      rawSlug === canonicalSlug
+        ? row.city.trim()
+        : canonicalSlug
+            .split("-")
+            .map(
+              (word) =>
+                word.charAt(0).toUpperCase() + word.slice(1)
+            )
+            .join(" ");
+
+    if (existing) {
+      existing.count += 1;
+
+      if (rawSlug === canonicalSlug) {
+        existing.name = name;
+      }
+    } else {
+      groups.set(canonicalSlug, {
+        name,
+        count: 1,
+      });
+    }
+  }
+
+  return Array.from(groups.values())
+    .sort(
+      (a, b) =>
+        b.count - a.count ||
+        a.name.localeCompare(b.name)
+    )
+    .map(
+      ({ name, count }): [string, number] => [name, count]
+    );
+}
+
 export const CITY_SLUG_ALIASES: Record<string, Record<string, string>> = {
 
       PT: {

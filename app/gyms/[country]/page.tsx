@@ -14,6 +14,10 @@ import {
   formatGymType,
   getGymTypeBadgeClass,
 } from "@/lib/gymType";
+import {
+  resolveCitySlug,
+  groupCanonicalCities,
+} from "@/lib/cityAliases";
 
 type CountryPageProps = {
   params: Promise<{
@@ -371,15 +375,7 @@ export default async function CountryPage({ params }: CountryPageProps) {
 
   const gyms = await fetchAllCountryGyms(countryCode);
 
-  const cities = Object.entries(
-    (gyms || []).reduce((acc, gym) => {
-      if (!gym.city) return acc;
-
-      acc[gym.city] = (acc[gym.city] || 0) + 1;
-
-      return acc;
-    }, {} as Record<string, number>)
-  ).sort((a, b) => b[1] - a[1]);
+  const cities = groupCanonicalCities(countryCode, gyms);
 
   const supportsRegions =
     countryCode === "US" ||
@@ -415,12 +411,25 @@ const regions = supportsRegions
   : [];
 
   const displayedGyms =
-  gyms.length <= 18
-    ? gyms
-    : cities
-        .slice(0, 12)
-        .map(([city]) => gyms.find((gym) => gym.city === city))
-        .filter((gym): gym is Gym => Boolean(gym));
+    gyms.length <= 18
+      ? gyms
+      : cities
+          .slice(0, 12)
+          .map(([city]) =>
+            gyms.find(
+              (gym) =>
+                gym.city &&
+                resolveCitySlug(
+                  countryCode,
+                  slugify(gym.city)
+                ) ===
+                  resolveCitySlug(
+                    countryCode,
+                    slugify(city)
+                  )
+            )
+          )
+          .filter((gym): gym is Gym => Boolean(gym));
 
   const priceRanges = Object.entries(
     gyms.reduce((acc, gym) => {

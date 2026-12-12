@@ -413,43 +413,7 @@ async function fetchCityGymsUncached(
   const fields =
     "id, name, type, description, country, city, state_code, photo_url, day_pass_price, day_pass_note, currency, shower, free_trial";
 
-  // Cas normal : on demande directement la ville à Supabase.
-  const expectedCityName = formatSlug(citySlug);
-
-  const { data: directData, error: directError } = await supabase
-    .from("spots")
-    .select(fields)
-    .eq("country", countryCode)
-    .ilike("city", expectedCityName)
-    .order("name");
-
-  if (directError) throw directError;
-
-  if (directData && directData.length > 0) {
-    return directData as Gym[];
-  }
-
-  // Fallback pour les villes avec accents, ponctuation,
-  // anciens slugs, etc. On ne récupère ici QUE la colonne city.
-  const pageSize = 1000;
-  let from = 0;
-  let cityRows: { city: string | null }[] = [];
-
-  while (true) {
-    const { data, error } = await supabase
-      .from("spots")
-      .select("city")
-      .eq("country", countryCode)
-      .range(from, from + pageSize - 1);
-
-    if (error) throw error;
-
-    cityRows.push(...((data || []) as { city: string | null }[]));
-
-    if (!data || data.length < pageSize) break;
-
-    from += pageSize;
-  }
+  const cityRows = await fetchCountryCities(countryCode);
 
   const matchingCityNames = [
     ...new Set(
@@ -458,7 +422,10 @@ async function fetchCityGymsUncached(
         .filter((value): value is string => Boolean(value))
         .filter(
           (value) =>
-            resolveCitySlug(countryCode, slugify(value)) === citySlug
+            resolveCitySlug(
+              countryCode,
+              slugify(value)
+            ) === citySlug
         )
     ),
   ];
@@ -467,16 +434,30 @@ async function fetchCityGymsUncached(
     return [];
   }
 
-  const { data, error } = await supabase
-    .from("spots")
-    .select(fields)
-    .eq("country", countryCode)
-    .in("city", matchingCityNames)
-    .order("name");
+  const pageSize = 1000;
+  let from = 0;
+  const rows: Gym[] = [];
 
-  if (error) throw error;
+  while (true) {
+    const { data, error } = await supabase
+      .from("spots")
+      .select(fields)
+      .eq("country", countryCode)
+      .in("city", matchingCityNames)
+      .order("name")
+      .order("id")
+      .range(from, from + pageSize - 1);
 
-  return (data || []) as Gym[];
+    if (error) throw error;
+
+    rows.push(...((data || []) as Gym[]));
+
+    if (!data || data.length < pageSize) break;
+
+    from += pageSize;
+  }
+
+  return rows;
 }
 
 const fetchCityGyms = cache(fetchCityGymsUncached);
