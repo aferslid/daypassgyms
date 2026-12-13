@@ -17,6 +17,10 @@ export default function Header() {
           Gym day passes
         </Link>
 
+        <Link href="/chains" className="transition hover:text-white">
+          Gym chains
+        </Link>
+
         <Link href="/map" className="transition hover:text-white">
           Map
         </Link>

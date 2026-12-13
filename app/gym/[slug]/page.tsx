@@ -22,6 +22,7 @@ import { SiGooglemaps } from "react-icons/si";
 import { FaInstagram, FaPhone, FaGlobe, FaFacebook } from "react-icons/fa";
 import { cache } from "react";
 import { unstable_cache } from "next/cache";
+import { getChainForGym } from "@/lib/chains";
 
 type GymPageProps = {
   params: Promise<{
@@ -489,6 +490,15 @@ export default async function GymPage({ params }: GymPageProps) {
 if (!typedGym) {
   notFound();
 }
+
+const gymChain =
+  (
+    (Number(typedGym.day_pass_price) > 0 &&
+      typedGym.currency?.trim()) ||
+    typedGym.free_trial === true
+  )
+    ? getChainForGym(typedGym.name, typedGym.country)
+    : undefined;
 
   const isFreeTrialOnly =
   typedGym.day_pass_note === "Free trial only" ||
@@ -1164,6 +1174,33 @@ if (typedGym.country && typedGym.city) {
           </div>
         </aside>
       </section>
+      {gymChain && (
+        <section className="mx-auto max-w-7xl px-6 pb-10">
+          <div className="flex flex-col justify-between gap-5 rounded-[16px] border border-[#DDDDD6] bg-white p-6 md:flex-row md:items-center">
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#777]">
+                Explore the gym chain
+              </p>
+
+              <h2 className="mt-2 text-[24px] font-extrabold tracking-[-0.7px] text-[#0C0C0C]">
+                {gymChain.name} day passes
+              </h2>
+
+              <p className="mt-2 text-[14px] leading-relaxed text-[#777]">
+                Compare day-pass prices and discover other{" "}
+                {gymChain.name} locations.
+              </p>
+            </div>
+
+            <Link
+              href={`/chains/${gymChain.slug}`}
+              className="shrink-0 rounded-[10px] bg-[#C8F135] px-5 py-3 text-[13px] font-bold text-[#0C0C0C] transition hover:opacity-90"
+            >
+              Explore {gymChain.name} →
+            </Link>
+          </div>
+        </section>
+      )}
       {typedGym.country && (
         <>
           <div className="mx-auto max-w-7xl px-6">

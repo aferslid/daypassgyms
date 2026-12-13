@@ -32,6 +32,10 @@ export default function Footer() {
                 Gym day passes
               </Link>
 
+              <Link href="/chains" className="block hover:text-black">
+                Gym chains
+              </Link>
+
               <Link href="/map" className="block hover:text-black">
                 Map
               </Link>

@@ -5,6 +5,7 @@ import countriesList from "world-countries";
 import { slugify } from "@/lib/slugify";
 import { resolveCitySlug } from "@/lib/cityAliases";
 export const revalidate = 86400;
+import { CHAINS } from "@/lib/chains";
 
 function getCountryName(code: string | null) {
   if (!code) return null;
@@ -163,11 +164,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: baseUrl, priority: 1, lastModified: now },
     { url: `${baseUrl}/map`, priority: 0.9, lastModified: now },
     { url: `${baseUrl}/gyms`, priority: 0.9, lastModified: now },
+    { url: `${baseUrl}/chains`, priority: 0.8 },
     { url: `${baseUrl}/blog`, priority: 0.8, lastModified: now },
     { url: `${baseUrl}/about`, priority: 0.6, lastModified: now },
     { url: `${baseUrl}/for-gym-owners`, priority: 0.6 },
     { url: `${baseUrl}/partnerships`, priority: 0.6 },
   ];
+
+  CHAINS.forEach((chain) => {
+    urls.push({
+      url: `${baseUrl}/chains/${chain.slug}`,
+      priority: 0.8,
+    });
+  });
 
   blogPosts.forEach((post) => {
     urls.push({
