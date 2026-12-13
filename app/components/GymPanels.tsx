@@ -235,9 +235,37 @@ export function GymPageContent({ gym, countryName, dayPassLabel, isFreeTrialOnly
             <p className={eyebrow}>Location</p>
             <h2 className="mt-1 text-[22px] font-extrabold tracking-[-0.5px] text-[#111]">Find this gym</h2>
             {gym.google_name && gym.google_name !== gym.name && <p className="mt-2 text-xs text-[#666]">Maps listing: {gym.google_name}</p>}
-            {validCoords(gym) ? <iframe title={`Map of ${gym.name}`} className="mt-4 h-[230px] w-full rounded-[12px] border-0" loading="lazy" src={`https://maps.google.com/maps?q=${gym.lat},${gym.lng}&z=15&output=embed`} /> : <p className="mt-4 text-sm text-[#666]">Map coordinates have not been confirmed.</p>}
+            {validCoords(gym) ? (
+              <div className="relative mt-4">
+                <iframe
+                  title={`Map of ${gym.name}`}
+                  className="h-[230px] w-full rounded-[12px] border-0"
+                  loading="lazy"
+                  src={`https://maps.google.com/maps?q=${gym.lat},${gym.lng}&z=15&output=embed`}
+                />
+
+                {mapsUrl && (
+                  <TrackedOutboundLink
+                    href={mapsUrl}
+                    spotId={gym.id}
+                    eventType="google_maps"
+                    className="absolute right-3 top-3 z-10 inline-flex items-center gap-2 rounded-lg bg-[#C8F135] px-3 py-2 text-[12px] font-extrabold text-[#111] shadow-md transition hover:bg-[#B8E125]"
+                  >
+                    <FaMapMarkerAlt />
+                    Open in Google Maps ↗
+                  </TrackedOutboundLink>
+                )}
+              </div>
+            ) : (
+              <p className="mt-4 text-sm text-[#666]">
+                Map coordinates have not been confirmed.
+              </p>
+            )}
           </section>
-          <GymContact gym={gym} mapsUrl={mapsUrl} />
+          <GymContact
+            gym={gym}
+            mapsUrl={validCoords(gym) ? null : mapsUrl}
+          />
           <section className={panel}>
             <h3 className="text-sm font-extrabold text-[#111]">See something outdated?</h3>
             <p className="mt-2 text-xs leading-relaxed text-[#666]">Help us keep this gym information accurate for travelers.</p>
