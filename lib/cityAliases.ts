@@ -62,6 +62,11 @@ export function groupCanonicalCities(
 
 export const CITY_SLUG_ALIASES: Record<string, Record<string, string>> = {
 
+      MD: {
+            kishinev: "chisinau",
+            "chi-in-u": "chisinau",
+        },
+
       LK: {
             // Colombo suburbs
             kalubowila: "colombo",

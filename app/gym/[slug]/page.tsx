@@ -389,6 +389,12 @@ function getIdFromSlug(slug: string): number | null {
 
     // Vietnam
     160904: 157416,
+
+        // Lithuania
+    159456: 157253,
+
+    // Moldova
+    161137: 157883,
   };
 
   return gymIdAliases[id] ?? id;
