@@ -23,7 +23,7 @@ import { FaInstagram, FaPhone, FaGlobe, FaFacebook } from "react-icons/fa";
 import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import { getChainForGym } from "@/lib/chains";
-import { GymFeatures, GymContact } from "@/app/components/GymPanels";
+import { GymPageContent } from "../../components/GymPanels";
 
 type GymPageProps = {
   params: Promise<{
@@ -791,210 +791,16 @@ if (typedGym.country && typedGym.city) {
             </div>
           </div>
         </div>
-
-        <div className="border-t border-[#1e1e1e] bg-[#111]">
-          <div className="mx-auto max-w-7xl divide-x divide-[#1e1e1e] px-0 md:flex">
-            <div className="flex-1 px-6 py-4">
-              <div className="text-[26px] font-extrabold leading-none tracking-[-1px] text-[#C8F135]">
-                {formatPrice(typedGym)}
-              </div>
-              <div className="mt-1 text-[11px] tracking-[0.04em] text-[#888]">
-                day pass
-              </div>
-            </div>
-
-            <div className="flex-1 px-6 py-4">
-              <div className="text-[26px] font-extrabold leading-none tracking-[-1px] text-white">
-                {typedGym.week_pass_price !== null &&
-                typedGym.week_pass_price !== undefined
-                  ? `${Number(typedGym.week_pass_price).toLocaleString("en-US")} ${typedGym.currency ?? ""}`
-                  : "Unknown"}
-              </div>
-
-              <div className="mt-1 text-[11px] tracking-[0.04em] text-[#888]">
-                week pass
-              </div>
-            </div>
-
-            <div className="flex-1 px-6 py-4">
-              <div
-                className={`text-[26px] font-extrabold leading-none tracking-[-1px] text-[#C8F135] ${
-                  typedGym.free_trial ? "text-[#C8F135]" : "text-white"
-                }`}
-              >
-                {typedGym.free_trial === true
-                  ? typedGym.free_trial_duration || "Available"
-                  : typedGym.free_trial === false
-                    ? "No"
-                    : "Unknown"}
-              </div>
-
-              <div className="mt-1 text-[11px] tracking-[0.04em] text-[#888]">
-                free trial
-              </div>
-            </div>
-
-            <div className="flex-1 px-6 py-4">
-              <div className="text-[26px] font-extrabold leading-none tracking-[-1px] text-white">
-                {formatShower(typedGym)}
-              </div>
-              <div className="mt-1 text-[11px] tracking-[0.04em] text-[#888]">
-                showers
-              </div>
-            </div>
-
-          </div>
-        </div>
+        
       </section>
 
-      <section className="mx-auto grid max-w-7xl gap-6 px-6 py-16 lg:grid-cols-[1fr_380px]">
-        <div className="space-y-6">
-          <GymFeatures gym={typedGym} />
-
-          <div className="rounded-[16px] border border-[#EBEBEB] bg-white p-6">
-            <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#C8F135]">
-              Notes
-            </p>
-
-            <h2 className="mt-1 text-[22px] font-extrabold tracking-[-0.5px] text-[#0C0C0C]">
-              Description
-            </h2>
-
-            {typedGym.description ? (
-              <p className="mt-5 whitespace-pre-line text-[14px] leading-relaxed text-[#666]">
-                {typedGym.description
-                  .split(/(https:\/\/rangeathletic\.com\/gyms\?gym=[a-z0-9-]+)/g)
-                  .map((part, index) =>
-                    part.startsWith("https://rangeathletic.com/gyms?gym=") ? (
-                      <a
-                        key={index}
-                        href={part}
-                        target="_blank"
-                        rel="noopener noreferrer nofollow"
-                        className="text-blue-600 underline hover:text-blue-800"
-                      >
-                        View workout guide
-                      </a>
-                    ) : (
-                      part
-                    )
-                  )}
-              </p>
-            ) : (
-              <p className="mt-5 text-[14px] text-[#999]">
-                We're gradually adding descriptions and extra information for all gyms.
-              </p>
-            )}
-          </div>
-        </div>
-
-        <aside className="space-y-6">
-          {typedGym.lat !== null && typedGym.lng !== null && (
-            <div className="rounded-[16px] border border-[#EBEBEB] bg-white p-6">
-              <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#C8F135]">
-                Location
-              </p>
-
-              <h2 className="mt-1 text-[22px] font-extrabold tracking-[-0.5px] text-[#0C0C0C]">
-                Find this gym
-              </h2>
-
-              <p className="mt-3 text-sm font-medium leading-relaxed text-[#555]">
-                {[
-                  typedGym.address,
-                  typedGym.city,
-                  typedGym.country_full || getCountryName(typedGym.country),
-                ].filter(Boolean).join(", ")}
-              </p>
-
-              <iframe
-                className="mt-5 h-[260px] w-full rounded-[12px]"
-                loading="lazy"
-                src={`https://maps.google.com/maps?q=${typedGym.lat},${typedGym.lng}&z=15&output=embed`}
-              />
-
-              <TrackedOutboundLink
-                href={
-                  typedGym.google_maps_url ||
-                  `https://www.google.com/maps?q=${typedGym.lat},${typedGym.lng}`
-                }
-                spotId={typedGym.id}
-                eventType="google_maps"
-                className="mt-4 block rounded-[10px] bg-[#0C0C0C] px-5 py-3 text-center text-[13px] font-bold text-white transition hover:bg-[#222]"
-              >
-                <span className="flex items-center justify-center gap-2">
-                  <SiGooglemaps className="text-[16px]" />
-                  Open in Google Maps
-                </span>
-              </TrackedOutboundLink>
-
-              <div className="mt-5 rounded-[12px] border border-[#E4E4E1] bg-[#F7F7F5] p-5">
-                <p className="text-[14px] font-extrabold text-[#0C0C0C]">
-                  See something outdated?
-                </p>
-
-                <p className="mt-1 text-[12px] leading-5 text-[#777]">
-                  Help us keep this gym information accurate for travelers.
-                </p>
-
-                <Link
-                  href={{
-                    pathname: "/suggest",
-                    query: {
-                      type: "update",
-                      spot_id: typedGym.id,
-                      gym: typedGym.name,
-                      city: typedGym.city || "",
-                      country: typedGym.country_full || typedGym.country || "",
-                    },
-                  }}
-                  rel="nofollow"
-                  className="mt-4 inline-flex text-[13px] font-bold text-[#6F8700] hover:underline"
-                >
-                  Suggest an update →
-                </Link>
-              </div>
-            </div>
-          )}
-
-          <GymContact gym={typedGym} />
-
-          <div className="rounded-[16px] border border-[#0C0C0C] bg-[#0C0C0C] p-6 text-white">
-            <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#C8F135]">
-              Gym owners
-            </p>
-
-            <h3 className="mt-3 text-[24px] font-extrabold">
-              Own or manage this gym?
-            </h3>
-
-            <p className="mt-4 text-[13px] leading-relaxed text-[#999]">
-              Claim this listing, correct information, add facilities, social links or photos,
-              and help travelers find accurate day-pass information.
-            </p>
-
-            <Link
-              href={{
-                pathname: "/suggest",
-                query: {
-                  type: "owner",
-                  spot_id: typedGym.id,
-                  gym: typedGym.name,
-                  city: typedGym.city || "",
-                  country:
-                    typedGym.country_full ||
-                    typedGym.country ||
-                    "",
-                },
-              }}
-              rel="nofollow"
-              className="mt-5 inline-flex rounded-[10px] bg-[#C8F135] px-5 py-3 text-[13px] font-bold text-[#0C0C0C] transition hover:opacity-90"
-            >
-              Claim or update this listing →
-            </Link>
-          </div>
-        </aside>
-      </section>
+      <GymPageContent
+        gym={typedGym}
+        countryName={countryName}
+        dayPassLabel={formatPrice(typedGym)}
+        isFreeTrialOnly={isFreeTrialOnly}
+      />
+       
       {gymChain && (
         <section className="mx-auto max-w-7xl px-6 pb-10">
           <div className="flex flex-col justify-between gap-5 rounded-[16px] border border-[#DDDDD6] bg-white p-6 md:flex-row md:items-center">
