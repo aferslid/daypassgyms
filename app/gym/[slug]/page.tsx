@@ -358,12 +358,37 @@ function getIdFromSlug(slug: string): number | null {
 
   // Merged duplicate gym listings
   const gymIdAliases: Record<number, number> = {
+    // Existing redirects
     162146: 158504,
     159315: 157260,
     157397: 158335,
     160227: 160896,
     158045: 160896,
     158043: 160886,
+
+    // Costa Rica
+    159662: 157371,
+
+    // France
+    161644: 161628,
+
+    // Italy
+    161359: 157888,
+    161365: 157892,
+
+    // Luxembourg
+    159626: 161446,
+
+    // Malta
+    161133: 158062,
+
+    // Mexico
+    161085: 157331,
+    161317: 157331,
+    161326: 157332,
+
+    // Vietnam
+    160904: 157416,
   };
 
   return gymIdAliases[id] ?? id;
