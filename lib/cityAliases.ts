@@ -62,6 +62,12 @@ export function groupCanonicalCities(
 
 export const CITY_SLUG_ALIASES: Record<string, Record<string, string>> = {
 
+      LK: {
+            // Colombo suburbs
+            kalubowila: "colombo",
+            nugegoda: "colombo",
+        },
+
       PT: {
         // Lisbon suburbs
         alfragide: "lisbon",
