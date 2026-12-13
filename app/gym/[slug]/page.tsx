@@ -65,6 +65,7 @@ type Gym = {
   week_pass_price: number | null;
   access_gender: string | null;
   price_verified_at: string | null;
+  chain: string | null;
 };
 
 type RelatedGym = {
@@ -86,7 +87,7 @@ const getGymById = cache(async (gymId: number): Promise<Gym | null> => {
   const { data, error } = await supabase
     .from("spots")
     .select(
-      "id, name, type, description, country, city, state_code, lat, lng, photo_url, created_at, google_name, phone, address, website_url, instagram_url, facebook_url, google_maps_url, country_full, day_pass_price, day_pass_note, currency, shower, pool, wifi, locker, free_trial, free_trial_duration, week_pass_price, access_gender, price_verified_at"
+      "id, name, type, description, country, city, state_code, lat, lng, photo_url, created_at, google_name, phone, address, website_url, instagram_url, facebook_url, google_maps_url, country_full, day_pass_price, day_pass_note, currency, shower, pool, wifi, locker, free_trial, free_trial_duration, week_pass_price, access_gender, price_verified_ataccess_gender, price_verified_at, chain"
     )
     .eq("id", gymId)
     .maybeSingle();
@@ -498,7 +499,11 @@ const gymChain =
       typedGym.currency?.trim()) ||
     typedGym.free_trial === true
   )
-    ? getChainForGym(typedGym.name, typedGym.country)
+    ? getChainForGym(
+        typedGym.name,
+        typedGym.country,
+        typedGym.chain
+      )
     : undefined;
 
   const isFreeTrialOnly =

@@ -13,6 +13,7 @@ export type ChainGym = {
   currency: string | null;
   free_trial: boolean | null;
   price_verified_at: string | null;
+  chain: string | null;
 };
 
 export function paidPrice(gym: ChainGym): number | null {
@@ -28,11 +29,19 @@ async function fetchChainGyms(slug: string): Promise<ChainGym[]> {
   const rows: ChainGym[] = [];
   for (let from = 0; ; from += pageSize) {
     let query = supabase.from("spots").select(
-      "id,name,country,country_full,city,state_code,day_pass_price,currency,free_trial,price_verified_at"
+      "id,name,chain,country,country_full,city,state_code,day_pass_price,currency,free_trial,price_verified_at"
     );
-    query = chain.patterns.length === 1
-      ? query.ilike("name", chain.patterns[0])
-      : query.or(chain.patterns.map((pattern) => `name.ilike.${pattern}`).join(","));
+    const chainNames =
+      chain.slug === "basic-fit"
+        ? ["Basic Fit", "Basic-Fit"]
+        : chain.slug === "eos-fitness"
+          ? ["EōS Fitness", "EOS Fitness"]
+          : [chain.name];
+
+    query = query.or([
+      ...chain.patterns.map((pattern) => `name.ilike.${pattern}`),
+      ...chainNames.map((name) => `chain.ilike.${name}`),
+    ].join(","));
     const { data, error } = await query.order("id").range(from, from + pageSize - 1);
     if (error) throw error;
     const page = (data || []) as ChainGym[];
@@ -40,13 +49,13 @@ async function fetchChainGyms(slug: string): Promise<ChainGym[]> {
     if (page.length < pageSize) break;
   }
   return rows.filter((gym) =>
-    getChainForGym(gym.name, gym.country)?.slug === slug &&
+    getChainForGym(gym.name, gym.country, gym.chain)?.slug === slug &&
     (paidPrice(gym) !== null || gym.free_trial === true)
   );
 }
 
 // Arguments are part of the cache key; each chain is cached independently.
-export const getChainGyms = unstable_cache(fetchChainGyms, ["chain-gyms-v1"], {
+export const getChainGyms = unstable_cache(fetchChainGyms, ["chain-gyms-v2"], {
   revalidate: 86400,
   tags: ["chain-gyms"],
 });
