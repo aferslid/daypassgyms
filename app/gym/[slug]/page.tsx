@@ -23,6 +23,7 @@ import { FaInstagram, FaPhone, FaGlobe, FaFacebook } from "react-icons/fa";
 import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import { getChainForGym } from "@/lib/chains";
+import { GymFeatures, GymContact } from "@/app/components/GymPanels";
 
 type GymPageProps = {
   params: Promise<{
@@ -843,146 +844,7 @@ if (typedGym.country && typedGym.city) {
 
       <section className="mx-auto grid max-w-7xl gap-6 px-6 py-16 lg:grid-cols-[1fr_380px]">
         <div className="space-y-6">
-          <div className="rounded-[16px] border border-[#EBEBEB] bg-white p-6">
-            <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#C8F135]">
-              Details
-            </p>
-
-            <h2 className="mt-1 text-[22px] font-extrabold tracking-[-0.5px] text-[#0C0C0C]">
-              Gym information
-            </h2>
-
-            <div className="mt-6 grid gap-3 sm:grid-cols-2">
-              <div className="rounded-[12px] bg-[#F2F2F0] p-4">
-                <div className="text-[11px] text-[#999]">Day pass</div>
-                <div className="mt-1 text-[18px] font-extrabold text-[#111]">
-                  {formatPrice(typedGym)}
-                </div>
-              </div>
-
-              <div className="rounded-[12px] bg-[#F2F2F0] p-4">
-                <div className="text-[11px] text-[#999]">Shower</div>
-                <div className="mt-1 text-[18px] font-extrabold text-[#111]">
-                  {formatShower(typedGym)}
-                </div>
-              </div>
-
-              <div className="rounded-[12px] bg-[#F2F2F0] p-4">
-                <div className="text-[11px] text-[#999]">City</div>
-                <div className="mt-1 text-[18px] font-extrabold text-[#111]">
-                  {typedGym.city || "Unknown"}
-                </div>
-              </div>
-
-              <div className="rounded-[12px] bg-[#F2F2F0] p-4">
-                <div className="text-[11px] text-[#999]">Country</div>
-                <div className="mt-1 text-[18px] font-extrabold text-[#111]">
-                  {getCountryName(typedGym.country)}
-                </div>
-              </div>
-              
-              {typedGym.google_name && (
-                <div className="rounded-[12px] bg-[#F2F2F0] p-4">
-                  <div className="text-[11px] text-[#999]">Google Maps name</div>
-                  <div className="mt-1 text-[18px] font-extrabold text-[#111]">
-                    {typedGym.google_name}
-                  </div>
-                </div>
-              )}
-
-              {typedGym.address && (
-                <div className="rounded-[12px] bg-[#F2F2F0] p-4">
-                  <div className="text-[11px] text-[#999]">Address</div>
-                  <div className="mt-1 text-[15px] font-extrabold leading-snug text-[#111]">
-                    {typedGym.address}
-                  </div>
-                </div>
-              )}
-
-              {typedGym.phone && (
-                <div className="rounded-[12px] bg-[#F2F2F0] p-4">
-                  <div className="text-[11px] text-[#999]">Phone</div>
-                  <div className="mt-1 text-[18px] font-extrabold text-[#111]">
-                    {typedGym.phone}
-                  </div>
-                </div>
-              )}
-
-              {typedGym.pool !== null && typedGym.pool !== undefined && (
-                <div className="rounded-[12px] bg-[#F2F2F0] p-4">
-                  <div className="text-[11px] text-[#999]">
-                    Pool
-                  </div>
-
-                  <div className="mt-1 text-[18px] font-extrabold text-[#111]">
-                    {typedGym.pool ? "Available" : "Not available"}
-                  </div>
-                </div>
-              )}
-
-              {typedGym.locker !== null && typedGym.locker !== undefined && (
-                <div className="rounded-[12px] bg-[#F2F2F0] p-4">
-                  <div className="text-[11px] text-[#999]">
-                    Locker
-                  </div>
-
-                  <div className="mt-1 text-[18px] font-extrabold text-[#111]">
-                    {typedGym.locker ? "Available" : "Not available"}
-                  </div>
-                </div>
-              )}
-
-              <div className="rounded-[12px] bg-[#F2F2F0] p-4">
-                <div className="text-[11px] text-[#999]">Wi-Fi</div>
-
-                <div className="mt-1 text-[18px] font-extrabold text-[#111]">
-                  {typedGym.wifi === true
-                    ? "Available"
-                    : typedGym.wifi === false
-                    ? "Not available"
-                    : "Unknown"}
-                </div>
-              </div>
-
-              {typedGym.access_gender && (
-                <div className="rounded-[12px] bg-[#F2F2F0] p-4">
-                  <div className="text-[11px] text-[#999]">
-                    Gender (men/women/mixed)
-                  </div>
-
-                  <div className="mt-1 text-[18px] font-extrabold text-[#111]">
-                    {typedGym.access_gender === "mixed"
-                      ? "Mixed"
-                      : typedGym.access_gender === "women"
-                      ? "Women only"
-                      : typedGym.access_gender === "men"
-                      ? "Men only"
-                      : typedGym.access_gender}
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {typedGym.price_verified_at && (
-              <div className="mt-5 border-t border-[#EBEBEB] pt-4">
-                <p className="text-[12px] font-bold text-[#666]">
-                  Price last verified{" "}
-                  {new Date(
-                    `${typedGym.price_verified_at}T00:00:00`
-                  ).toLocaleDateString("en-US", {
-                    year: "numeric",
-                    month: "long",
-                    day: "numeric",
-                  })}
-                </p>
-
-                <p className="mt-1 text-[11px] leading-5 text-[#999]">
-                  Prices and access conditions may change. Please confirm with the gym
-                  before visiting.
-                </p>
-              </div>
-            )}
-          </div>
+          <GymFeatures gym={typedGym} />
 
           <div className="rounded-[16px] border border-[#EBEBEB] bg-white p-6">
             <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#C8F135]">
@@ -1032,6 +894,14 @@ if (typedGym.country && typedGym.city) {
                 Find this gym
               </h2>
 
+              <p className="mt-3 text-sm font-medium leading-relaxed text-[#555]">
+                {[
+                  typedGym.address,
+                  typedGym.city,
+                  typedGym.country_full || getCountryName(typedGym.country),
+                ].filter(Boolean).join(", ")}
+              </p>
+
               <iframe
                 className="mt-5 h-[260px] w-full rounded-[12px]"
                 loading="lazy"
@@ -1052,62 +922,6 @@ if (typedGym.country && typedGym.city) {
                   Open in Google Maps
                 </span>
               </TrackedOutboundLink>
-
-              {typedGym.website_url && (
-                <TrackedOutboundLink
-                  href={typedGym.website_url}
-                  spotId={typedGym.id}
-                  eventType="website"
-                  className="mt-3 block rounded-[10px] border border-[#EBEBEB] bg-white px-5 py-3 text-center text-[13px] font-bold text-[#111] hover:bg-[#F2F2F0]"
-                >
-                  <span className="flex items-center justify-center gap-2">
-                    <FaGlobe className="text-[15px]" />
-                    Visit website
-                  </span>
-                </TrackedOutboundLink>
-              )}
-
-              {typedGym.instagram_url && (
-                <TrackedOutboundLink
-                  href={typedGym.instagram_url}
-                  spotId={typedGym.id}
-                  eventType="instagram"
-                  className="mt-3 block rounded-[10px] border border-[#EBEBEB] bg-white px-5 py-3 text-center text-[13px] font-bold text-[#111] hover:bg-[#F2F2F0]"
-                >
-                  <span className="flex items-center justify-center gap-2">
-                    <FaInstagram className="text-[16px]" />
-                    View Instagram
-                  </span>
-                </TrackedOutboundLink>
-              )}
-
-              {typedGym.facebook_url && (
-                <a
-                  href={typedGym.facebook_url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-3 block rounded-[10px] border border-[#EBEBEB] bg-white px-5 py-3 text-center text-[13px] font-bold text-[#0C0C0C]"
-                >
-                  <span className="flex items-center justify-center gap-2">
-                    <FaFacebook className="text-[15px]" />
-                    View Facebook
-                  </span>
-                </a>
-              )}
-
-              {typedGym.phone && (
-                <TrackedOutboundLink
-                  href={`tel:${typedGym.phone.replace(/\s/g, "")}`}
-                  spotId={typedGym.id}
-                  eventType="phone"
-                  className="mt-3 block rounded-[10px] border border-[#EBEBEB] bg-white px-5 py-3 text-center text-[13px] font-bold text-[#0C0C0C]"
-                >
-                  <span className="flex items-center justify-center gap-2">
-                    <FaPhone className="text-[14px]" />
-                    Call gym
-                  </span>
-                </TrackedOutboundLink>
-              )}
 
               <div className="mt-5 rounded-[12px] border border-[#E4E4E1] bg-[#F7F7F5] p-5">
                 <p className="text-[14px] font-extrabold text-[#0C0C0C]">
@@ -1137,6 +951,8 @@ if (typedGym.country && typedGym.city) {
               </div>
             </div>
           )}
+
+          <GymContact gym={typedGym} />
 
           <div className="rounded-[16px] border border-[#0C0C0C] bg-[#0C0C0C] p-6 text-white">
             <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#C8F135]">

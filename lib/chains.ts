@@ -75,10 +75,37 @@ export function getChain(slug: string): Chain | undefined {
   return CHAINS.find((chain) => chain.slug === slug);
 }
 
-export function getChainForGym(name: string, country: string | null): Chain | undefined {
+export function getChainForGym(
+  name: string,
+  country: string | null,
+  recordedChain?: string | null
+): Chain | undefined {
   const normalized = slugify(name);
-  return CHAINS.find((chain) =>
-    !chain.excludedCountries?.includes((country || "").toUpperCase()) &&
-    chain.prefixes.some((prefix) => normalized === prefix || normalized.startsWith(`${prefix}-`))
+  const countryCode = (country || "").toUpperCase();
+
+  const allowed = CHAINS.filter(
+    (chain) => !chain.excludedCountries?.includes(countryCode)
   );
+
+  const byName = allowed.find((chain) =>
+    chain.prefixes.some(
+      (prefix) =>
+        normalized === prefix ||
+        normalized.startsWith(`${prefix}-`)
+    )
+  );
+
+  if (recordedChain?.trim()) {
+    const byChain = allowed.find(
+      (chain) => chain.slug === slugify(recordedChain)
+    );
+
+    if (byName && byChain && byName.slug !== byChain.slug) {
+      return undefined;
+    }
+
+    return byChain;
+  }
+
+  return byName;
 }
