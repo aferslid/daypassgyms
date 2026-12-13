@@ -173,7 +173,49 @@ export function GymContact({ gym, mapsUrl = null }: { gym: Contact; mapsUrl?: st
 
 function GymDescription({ gym }: { gym: VisitGym }) {
   if (!gym.description?.trim()) return null;
-  return <section className={panel}><p className={eyebrow}>About the gym</p><h2 className="mt-1 text-[22px] font-extrabold tracking-[-0.5px] text-[#111]">Description</h2><p className="mt-5 whitespace-pre-line text-[14px] leading-relaxed text-[#555]">{gym.description.split(/(https:\/\/rangeathletic\.com\/gyms\?gym=[a-z0-9-]+)/g).map((part,index) => part.startsWith("https://rangeathletic.com/gyms?gym=") ? <a key={index} href={part} target="_blank" rel="noopener noreferrer nofollow" className="text-blue-600 underline hover:text-blue-800">View workout guide</a> : part)}</p></section>;
+
+  return (
+    <section className={panel}>
+      <div className="flex items-center gap-4">
+        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#F2F8D9] text-xl font-extrabold text-[#657B00]">
+          i
+        </div>
+
+        <div>
+          <p className={eyebrow}>Good to know</p>
+          <h2 className="mt-1 text-[24px] font-extrabold tracking-[-0.5px] text-[#111]">
+            About this gym
+          </h2>
+        </div>
+      </div>
+
+      <div className="mt-5 border-t border-[#E8E8E4] pt-5">
+        <p className="whitespace-pre-line text-[15px] leading-[1.85] text-[#444]">
+          {gym.description
+            .split(/(https:\/\/rangeathletic\.com\/gyms\?gym=[a-z0-9-]+)/g)
+            .map((part, index) =>
+              part.startsWith("https://rangeathletic.com/gyms?gym=") ? (
+                <a
+                  key={index}
+                  href={part}
+                  target="_blank"
+                  rel="noopener noreferrer nofollow"
+                  className="font-bold text-[#657B00] underline"
+                >
+                  View workout guide
+                </a>
+              ) : (
+                part
+              )
+            )}
+        </p>
+      </div>
+
+      <div className="mt-5 rounded-xl bg-[#F7F7F5] px-4 py-3 text-xs leading-relaxed text-[#666]">
+        Check any specific access conditions before your visit.
+      </div>
+    </section>
+  );
 }
 
 export function GymPageContent({ gym, countryName, dayPassLabel, isFreeTrialOnly }: { gym: VisitGym; countryName: string; dayPassLabel: string; isFreeTrialOnly: boolean }) {
@@ -194,7 +236,6 @@ export function GymPageContent({ gym, countryName, dayPassLabel, isFreeTrialOnly
             <h2 className="mt-1 text-[22px] font-extrabold tracking-[-0.5px] text-[#111]">Find this gym</h2>
             {gym.google_name && gym.google_name !== gym.name && <p className="mt-2 text-xs text-[#666]">Maps listing: {gym.google_name}</p>}
             {validCoords(gym) ? <iframe title={`Map of ${gym.name}`} className="mt-4 h-[230px] w-full rounded-[12px] border-0" loading="lazy" src={`https://maps.google.com/maps?q=${gym.lat},${gym.lng}&z=15&output=embed`} /> : <p className="mt-4 text-sm text-[#666]">Map coordinates have not been confirmed.</p>}
-            {mapsUrl && <a href="#gym-contact" className="mt-3 inline-flex text-xs font-bold text-[#657B00] hover:underline">Get directions ↓</a>}
           </section>
           <GymContact gym={gym} mapsUrl={mapsUrl} />
           <section className={panel}>
