@@ -24,7 +24,7 @@ import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import { getChainForGym } from "@/lib/chains";
 import { GymPageContent } from "../../components/GymPanels";
-import { Ticket, ShowerHead, MapPin } from "lucide-react";
+import { Ticket, MapPin } from "lucide-react";
 
 type GymPageProps = {
   params: Promise<{
@@ -810,76 +810,44 @@ if (typedGym.country && typedGym.city) {
                   {typedGym.name}
                 </h1>
 
-                {/* City and country */}
-                <div className="mt-3 flex flex-wrap items-center
-                  gap-2 text-[14px] font-medium text-[#555]">
+                {/* Location and day pass */}
+                <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3">
 
-                  <MapPin
-                    size={16}
-                    className="shrink-0 text-[#657B00]"
-                    aria-hidden="true"
-                  />
+                  {/* Location */}
+                  <div className="inline-flex items-center gap-2
+                    text-[14px] font-medium text-[#555]">
 
-                  <span>
-                    {[typedGym.city, countryName]
-                      .filter(Boolean)
-                      .join(", ")}
-                  </span>
-                </div>
-
-                {/* Essential visitor information */}
-                <div className="mt-5 flex flex-wrap items-center
-                  gap-x-5 gap-y-3">
-
-                  {/* Day pass */}
-                  <div className="inline-flex items-center gap-3
-                    rounded-[10px] bg-[#C8F135] px-4 py-2.5">
-
-                    <Ticket
-                      size={22}
-                      strokeWidth={1.8}
-                      className="shrink-0 text-[#364300]"
+                    <MapPin
+                      size={16}
+                      className="shrink-0 text-[#657B00]"
                       aria-hidden="true"
                     />
 
-                    <div>
-                      <p className="text-[10px] font-bold uppercase
-                        tracking-[0.08em] text-[#364300]">
-                        {isFreeTrialOnly ? "Visitor access" : "Day pass"}
-                      </p>
-
-                      <p className="text-[20px] font-extrabold
-                        leading-tight tracking-[-0.5px] text-[#111]">
-                        {isFreeTrialOnly
-                          ? "Free trial"
-                          : typedGym.day_pass_price != null
-                            ? formatPrice(typedGym)
-                            : "Not confirmed"}
-                      </p>
-                    </div>
+                    <span>
+                      {[typedGym.city, countryName]
+                        .filter(Boolean)
+                        .join(", ")}
+                    </span>
                   </div>
 
-                  {/* Showers */}
-                  {typedGym.shower !== null &&
-                    typedGym.shower !== undefined && (
-                      <div className="inline-flex items-center gap-2
-                        text-[13px] font-semibold text-[#444]">
+                  {/* Compact day pass badge */}
+                  <div className="inline-flex items-center gap-2
+                    rounded-[8px] bg-[#C8F135] px-3 py-2
+                    text-[13px] font-bold text-[#111]">
 
-                        <ShowerHead
-                          size={19}
-                          strokeWidth={1.8}
-                          className="text-[#657B00]"
-                          aria-hidden="true"
-                        />
+                    <Ticket size={16} aria-hidden="true" />
 
-                        <span>
-                          {typedGym.shower
-                            ? "Showers available"
-                            : "No showers"}
-                        </span>
-                      </div>
-                    )}
+                    <span>
+                      {isFreeTrialOnly
+                        ? "Free trial"
+                        : typedGym.day_pass_price != null
+                          ? `Day pass · ${formatPrice(typedGym)}`
+                          : "Day pass · Not confirmed"}
+                    </span>
 
+                  </div>
+
+                </div>
                 </div>
               </div>
 
@@ -897,7 +865,6 @@ if (typedGym.country && typedGym.city) {
                 </div>
               )}
             </div>
-          </div>
         </section>
 
       <GymPageContent
