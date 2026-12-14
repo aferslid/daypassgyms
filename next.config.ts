@@ -18,6 +18,16 @@ const nextConfig: NextConfig = {
         destination: "/gyms/norway",
         permanent: true,
       },
+      {
+        source: "/gyms/guyana/cayenne",
+        destination: "/gyms/french-guiana/cayenne",
+        permanent: true,
+      },
+      {
+        source: "/gyms/guyana",
+        destination: "/gyms/french-guiana",
+        permanent: false,
+      },
     ];
   },
 };
