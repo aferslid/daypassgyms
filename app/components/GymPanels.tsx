@@ -241,7 +241,7 @@ export function GymPageContent({ gym, countryName, dayPassLabel, isFreeTrialOnly
   const suggestion = { spot_id: gym.id, gym: gym.name, city: gym.city || "", country: gym.country_full || gym.country || "" };
   const mapsUrl = getMapsUrl(gym);
   return (
-    <div className="mx-auto max-w-7xl px-6 pb-12 pt-6 sm:pt-8">
+    <div className="mx-auto max-w-7xl px-6 pb-12 pt-6">
       <GymLocationBanner gym={gym} countryName={countryName} />
       <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
         <div className="min-w-0 space-y-6">

@@ -779,7 +779,7 @@ if (typedGym.country && typedGym.city) {
 
       {/* Gym hero */}
         <section className="bg-[#F7F7F5]">
-          <div className="mx-auto max-w-7xl px-6 pb-1 pt-6 sm:pt-8">
+          <div className="mx-auto max-w-7xl px-6 pt-6 sm:pt-8">
 
             <Breadcrumbs items={breadcrumbItems} />
 
