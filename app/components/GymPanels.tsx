@@ -189,26 +189,45 @@ function GymDescription({ gym }: { gym: VisitGym }) {
         </div>
       </div>
 
-      <div className="mt-5 border-t border-[#E8E8E4] pt-5">
-        <p className="whitespace-pre-line text-[15px] leading-[1.85] text-[#444]">
-          {gym.description
-            .split(/(https:\/\/rangeathletic\.com\/gyms\?gym=[a-z0-9-]+)/g)
-            .map((part, index) =>
-              part.startsWith("https://rangeathletic.com/gyms?gym=") ? (
-                <a
-                  key={index}
-                  href={part}
-                  target="_blank"
-                  rel="noopener noreferrer nofollow"
-                  className="font-bold text-[#657B00] underline"
-                >
-                  View workout guide
-                </a>
-              ) : (
-                part
-              )
-            )}
-        </p>
+      <div className="mt-5 space-y-3 border-t border-[#E8E8E4] pt-5">
+        {gym.description
+          .trim()
+          .replace(/\r\n?/g, "\n")
+          .replace(
+            /^((?:Opening hours|Notes|Access|Payment|Facilities|Requirements|Important|Day pass):)[ \t]*\n(?:[ \t]*\n)+/gim,
+            "$1\n"
+          )
+          .split(/\n[ \t]*\n+/)
+          .map((paragraph, pIndex) => (
+            <p
+              key={pIndex}
+              className="whitespace-pre-line text-[14px] leading-[1.75] text-[#444]"
+            >
+              {paragraph
+                .split(
+                  /(https:\/\/rangeathletic\.com\/gyms\?gym=[a-z0-9-]+|^(?:Opening hours|Notes|Access|Payment|Facilities|Requirements|Important|Day pass):)/gim
+                )
+                .map((part, index) =>
+                  part.startsWith("https://rangeathletic.com/gyms?gym=") ? (
+                    <a
+                      key={index}
+                      href={part}
+                      target="_blank"
+                      rel="noopener noreferrer nofollow"
+                      className="font-bold text-[#657B00] underline"
+                    >
+                      View workout guide
+                    </a>
+                  ) : /^(Opening hours|Notes|Access|Payment|Facilities|Requirements|Important|Day pass):$/i.test(part) ? (
+                    <strong key={index} className="font-bold text-[#222]">
+                      {part}
+                    </strong>
+                  ) : (
+                    part
+                  )
+                )}
+            </p>
+          ))}
       </div>
 
       <div className="mt-5 rounded-xl bg-[#F7F7F5] px-4 py-3 text-xs leading-relaxed text-[#666]">
