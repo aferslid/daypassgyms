@@ -421,7 +421,8 @@ const regions = supportsRegions
                 gym.city &&
                 resolveCitySlug(
                   countryCode,
-                  slugify(gym.city)
+                  slugify(gym.city),
+                  gym.state_code
                 ) ===
                   resolveCitySlug(
                     countryCode,

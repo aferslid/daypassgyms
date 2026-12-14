@@ -13,6 +13,7 @@ import { unstable_cache } from "next/cache";
 import {
   resolveCitySlug,
   legacySlugify,
+  formatCityPageName,
 } from "@/lib/cityAliases";
 import {
   formatGymType,
@@ -182,11 +183,6 @@ function resolveCountryFromSlug(slug: string) {
   };
 }
 
-function formatSlug(slug: string) {
-  return slug
-    .replace(/-/g, " ")
-    .replace(/\b\w/g, (letter) => letter.toUpperCase());
-}
 
 
 function formatPrice(gym: Gym) {
@@ -336,13 +332,7 @@ export async function generateMetadata({ params }: CityPageProps) {
     city
   );
 
-  const cityName = canonicalCitySlug
-    .split("-")
-    .map(
-      (word) =>
-        word.charAt(0).toUpperCase() + word.slice(1)
-    )
-    .join(" ");
+  const cityName = formatCityPageName(resolvedCountry.code, canonicalCitySlug);
 
   const metadataTest =
     CITY_METADATA_TESTS[
@@ -418,15 +408,9 @@ async function fetchCityGymsUncached(
   const matchingCityNames = [
     ...new Set(
       cityRows
-        .map((row) => row.city)
+        .filter(row => row.city && resolveCitySlug(countryCode, slugify(row.city), row.state_code) === citySlug)
+        .map(row => row.city)
         .filter((value): value is string => Boolean(value))
-        .filter(
-          (value) =>
-            resolveCitySlug(
-              countryCode,
-              slugify(value)
-            ) === citySlug
-        )
     ),
   ];
 
@@ -450,7 +434,9 @@ async function fetchCityGymsUncached(
 
     if (error) throw error;
 
-    rows.push(...((data || []) as Gym[]));
+    rows.push(...((data || []) as Gym[]).filter(
+      gym => gym.city && resolveCitySlug(countryCode, slugify(gym.city), gym.state_code) === citySlug
+    ));
 
     if (!data || data.length < pageSize) break;
 
@@ -464,23 +450,24 @@ const fetchCityGyms = cache(fetchCityGymsUncached);
 
 async function fetchCountryCitiesUncached(
   countryCode: string | null
-): Promise<{ city: string | null }[]> {
+): Promise<{ city: string | null; state_code: string | null }[]> {
   if (!countryCode) return [];
 
   const pageSize = 1000;
   let from = 0;
-  let rows: { city: string | null }[] = [];
+  let rows: { city: string | null; state_code: string | null }[] = [];
 
   while (true) {
     const { data, error } = await supabase
       .from("spots")
-      .select("city")
+      .select("city, state_code")
       .eq("country", countryCode)
+      .order("id")
       .range(from, from + pageSize - 1);
 
     if (error) throw error;
 
-    rows.push(...((data || []) as { city: string | null }[]));
+    rows.push(...((data || []) as { city: string | null; state_code: string | null }[]));
 
     if (!data || data.length < pageSize) break;
 
@@ -492,7 +479,7 @@ async function fetchCountryCitiesUncached(
 
 const fetchCountryCities = unstable_cache(
   fetchCountryCitiesUncached,
-  ["country-cities-v1"],
+  ["country-cities-v2"],
   {
     revalidate: 86400,
     tags: ["country-cities"],
@@ -531,7 +518,7 @@ export default async function CityPage({ params }: CityPageProps) {
   const countryCode = resolvedCountry.code;
   const countryName = resolvedCountry.name;
 
-  const cityName = formatSlug(city);
+  const cityName = formatCityPageName(countryCode, city);
 
   const [gyms, countryCities] = await Promise.all([
     fetchCityGyms(countryCode, city),
@@ -686,7 +673,8 @@ countryCities.forEach((gym) => {
 
   const canonicalSlug = resolveCitySlug(
     countryCode,
-    rawSlug
+    rawSlug,
+    gym.state_code
   );
 
   // Exclude current city
@@ -699,7 +687,7 @@ countryCities.forEach((gym) => {
   } else {
     relatedCitiesMap.set(canonicalSlug, {
       slug: canonicalSlug,
-      name: formatSlug(canonicalSlug),
+      name: formatCityPageName(countryCode, canonicalSlug),
       count: 1,
     });
   }

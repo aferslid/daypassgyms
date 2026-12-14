@@ -4,7 +4,7 @@ import { slugify } from "./slugify";
 
 export function groupCanonicalCities(
   countryCode: string,
-  rows: { city: string | null }[]
+  rows: { city: string | null; state_code?: string | null }[]
 ): [string, number][] {
   const groups = new Map<
     string,
@@ -19,7 +19,8 @@ export function groupCanonicalCities(
 
     const canonicalSlug = resolveCitySlug(
       countryCode,
-      rawSlug
+      rawSlug,
+      row.state_code
     );
 
     const existing = groups.get(canonicalSlug);
@@ -27,13 +28,7 @@ export function groupCanonicalCities(
     const name =
       rawSlug === canonicalSlug
         ? row.city.trim()
-        : canonicalSlug
-            .split("-")
-            .map(
-              (word) =>
-                word.charAt(0).toUpperCase() + word.slice(1)
-            )
-            .join(" ");
+        : formatCityPageName(countryCode, canonicalSlug);
 
     if (existing) {
       existing.count += 1;
@@ -331,15 +326,54 @@ export const CITY_SLUG_ALIASES: Record<string, Record<string, string>> = {
     },
 };
 
-export function resolveCitySlug(countryCode: string, citySlug: string) {
-  const normalizedCitySlug = citySlug
-    .toLowerCase()
-    .replace(/-3$/, "");
+// Keep existing city URLs for the primary state; qualify homonyms elsewhere.
+const PRIMARY_CITY_STATES: Record<string, Record<string, string>> = {
+  US: {
+    ashland: "OR",
+    columbus: "OH",
+    greenville: "NC",
+    jacksonville: "FL",
+    madison: "WI",
+    taylor: "MI",
+    washington: "DC",
+  },
+};
 
-  return (
-    CITY_SLUG_ALIASES[countryCode]?.[normalizedCitySlug] ||
-    normalizedCitySlug
-  );
+export function resolveCitySlug(
+  countryCode: string,
+  citySlug: string,
+  stateCode?: string | null
+) {
+  const country = countryCode.toUpperCase();
+  const normalized = citySlug.toLowerCase().replace(/-3$/, "");
+  let canonical = CITY_SLUG_ALIASES[country]?.[normalized] || normalized;
+  const primaryStates = PRIMARY_CITY_STATES[country] || {};
+  const qualified = canonical.match(/^(.+)-([a-z]{2})$/);
+  if (qualified && primaryStates[qualified[1]] === qualified[2].toUpperCase()) {
+    canonical = qualified[1];
+  }
+  const state = stateCode?.trim().toUpperCase();
+  const primary = primaryStates[canonical];
+  return primary && state && /^[A-Z]{2}$/.test(state) && state !== primary
+    ? `${canonical}-${state.toLowerCase()}`
+    : canonical;
+}
+
+export function formatCityPageName(
+  countryCode: string,
+  citySlug: string,
+  fallback?: string
+) {
+  const slug = resolveCitySlug(countryCode, citySlug);
+  const primaryStates = PRIMARY_CITY_STATES[countryCode.toUpperCase()] || {};
+  const format = (value: string) =>
+    value.split("-").map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(" ");
+  if (primaryStates[slug]) return `${format(slug)}, ${primaryStates[slug]}`;
+  const qualified = slug.match(/^(.+)-([a-z]{2})$/);
+  if (qualified && primaryStates[qualified[1]]) {
+    return `${format(qualified[1])}, ${qualified[2].toUpperCase()}`;
+  }
+  return fallback || format(slug);
 }
 
 /**

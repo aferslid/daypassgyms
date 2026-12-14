@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import CitySearch from "./CitySearch";
 import { slugify } from "@/lib/slugify";
-import { resolveCitySlug } from "@/lib/cityAliases";
+import { resolveCitySlug, formatCityPageName } from "@/lib/cityAliases";
 
 type CityEntry = [string, number];
 
@@ -25,7 +25,8 @@ export default function CitiesGrid({
   const [query, setQuery] = useState("");
 
   const filteredCities = cities.filter(([city]) =>
-    city.toLowerCase().includes(query.toLowerCase())
+    formatCityPageName(countryCode, resolveCitySlug(countryCode, slugify(city)), city)
+      .toLowerCase().includes(query.toLowerCase())
   );
 
   return (
@@ -76,7 +77,7 @@ export default function CitiesGrid({
 
             <div className="min-w-0 flex-1">
               <div className="truncate text-[13px] font-bold tracking-[-0.2px] text-[#111]">
-                {city}
+                {formatCityPageName(countryCode, resolveCitySlug(countryCode, slugify(city)), city)}
               </div>
 
               <div className="text-[11px] text-[#999]">

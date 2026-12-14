@@ -117,6 +117,7 @@ type SitemapGym = {
   country: string | null;
   country_full: string | null;
   city: string | null;
+  state_code: string | null;
 };
 
 type RegionStat = {
@@ -213,7 +214,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       cities.add(
         `${slugify(countryName)}/${resolveCitySlug(
           (gym.country || "").toUpperCase(),
-          slugify(gym.city)
+          slugify(gym.city),
+          gym.state_code
         )}`
       );
     }

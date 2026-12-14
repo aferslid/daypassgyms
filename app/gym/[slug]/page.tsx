@@ -560,7 +560,8 @@ const canonicalCitySlug =
   typedGym.city && countryCode
     ? resolveCitySlug(
         countryCode,
-        slugify(typedGym.city)
+        slugify(typedGym.city),
+        typedGym.state_code
       )
     : typedGym.city
       ? slugify(typedGym.city)
