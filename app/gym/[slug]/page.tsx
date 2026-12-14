@@ -848,7 +848,6 @@ if (typedGym.country && typedGym.city) {
                   </div>
 
                 </div>
-                </div>
               </div>
 
               {/* Gym photo */}
@@ -859,12 +858,13 @@ if (typedGym.country && typedGym.city) {
                   <img
                     src={displayImageUrl}
                     alt={typedGym.name}
-                    className="aspect-[16/10] w-full object-cover"
+                    className="h-[180px] w-full object-cover sm:h-[210px] lg:h-[220px]"
                   />
 
                 </div>
               )}
             </div>
+          </div>
         </section>
 
       <GymPageContent
