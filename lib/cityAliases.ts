@@ -119,6 +119,14 @@ export const CITY_SLUG_ALIASES: Record<string, Record<string, string>> = {
         renca: "santiago",
         "san-miguel": "santiago",
         vitacura: "santiago",
+        "menlo-park": "valparaiso",
+    },
+
+    MY: {
+    malaysia: "kluang",
+    },
+    KW: {
+    kuwait: "mahboula",
     },
 
       SE: {
