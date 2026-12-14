@@ -858,7 +858,7 @@ if (typedGym.country && typedGym.city) {
                   <img
                     src={displayImageUrl}
                     alt={typedGym.name}
-                    className="h-[180px] w-full object-cover sm:h-[210px] lg:h-[220px]"
+                    className={`h-[180px] w-full sm:h-[210px] lg:h-[220px] ${/logo/i.test(displayImageUrl.split("?")[0].split("/").pop() ?? "") ? "object-contain p-4 sm:p-6" : "object-cover"}`}
                   />
 
                 </div>
