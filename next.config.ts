@@ -23,11 +23,7 @@ const nextConfig: NextConfig = {
         destination: "/gyms/french-guiana/cayenne",
         permanent: true,
       },
-      {
-        source: "/gyms/guyana",
-        destination: "/gyms/french-guiana",
-        permanent: false,
-      },
+      
     ];
   },
 };
