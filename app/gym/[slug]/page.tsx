@@ -395,6 +395,22 @@ function getIdFromSlug(slug: string): number | null {
 
     // Moldova
     161137: 157883,
+
+    // USA
+    161821: 157942,
+    161820: 157944,
+    161901: 157943,
+
+    // Canada
+    162090: 158097,
+
+    // Japan
+    161596: 159602,
+    161594: 159638,
+
+    // Australia
+    162149: 158646,
+    162147: 158641,
   };
 
   return gymIdAliases[id] ?? id;
