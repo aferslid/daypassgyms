@@ -778,122 +778,127 @@ if (typedGym.country && typedGym.city) {
       </div>
 
       {/* Gym hero */}
-      <section className="bg-[#F7F7F5]">
-        <div className="mx-auto max-w-7xl px-6 pb-4 pt-7 sm:pt-9">
+        <section className="bg-[#F7F7F5]">
+          <div className="mx-auto max-w-7xl px-6 pb-1 pt-6 sm:pt-8">
 
-          <Breadcrumbs items={breadcrumbItems} />
+            <Breadcrumbs items={breadcrumbItems} />
 
-          <div
-            className={`mt-7 grid items-center gap-8 rounded-[20px]
-              border border-[#E2E2DD] bg-white p-6 sm:p-9
-              ${displayImageUrl
-                ? "lg:grid-cols-[1.15fr_0.85fr]"
-                : "grid-cols-1"
-              }`}
-          >
-            <div className="min-w-0">
+            <div
+              className={`mt-5 grid items-center gap-6 rounded-[20px]
+                border border-[#D5DCC3]
+                bg-gradient-to-br from-[#F5F7EE] via-[#EEF2E3] to-[#E5EBD5]
+                p-5 sm:p-7
+                ${displayImageUrl
+                  ? "lg:grid-cols-[1.2fr_0.8fr]"
+                  : "grid-cols-1"
+                }`}
+            >
+              <div className="min-w-0">
 
-              <span
-                className={`inline-flex rounded-full px-3 py-1.5
-                  text-[11px] font-bold uppercase tracking-[0.12em]
-                  ${getGymTypeBadgeClass(typedGym.type)}`}
-              >
-                {formatGymType(typedGym.type)}
-              </span>
-
-              <h1 className="mt-4 max-w-4xl break-words text-[32px]
-                font-extrabold leading-[1.08] tracking-[-1.2px]
-                text-[#111] sm:text-[42px] lg:text-[48px]">
-                {typedGym.name}
-              </h1>
-
-              <div className="mt-4 flex flex-wrap items-center
-                gap-2 text-[14px] font-medium text-[#666]">
-
-                <MapPin
-                  size={17}
-                  className="shrink-0 text-[#657B00]"
-                  aria-hidden="true"
-                />
-
-                <span>
-                  {[typedGym.city, countryName]
-                    .filter(Boolean)
-                    .join(", ")}
+                <span
+                  className={`inline-flex rounded-full px-3 py-1.5
+                    text-[10px] font-bold uppercase tracking-[0.12em]
+                    ${getGymTypeBadgeClass(typedGym.type)}`}
+                >
+                  {formatGymType(typedGym.type)}
                 </span>
-              </div>
 
-              <p className="mt-4 max-w-xl text-[14px]
-                leading-relaxed text-[#666]">
-                Day pass prices, access conditions, facilities
-                and everything you need to know before your visit.
-              </p>
+                <h1 className="mt-3 max-w-4xl break-words
+                  text-[28px] font-extrabold leading-[1.12]
+                  tracking-[-1px] text-[#111]
+                  sm:text-[36px] lg:text-[42px]">
+                  {typedGym.name}
+                </h1>
 
-              <div className="mt-7 flex flex-wrap gap-3">
+                {/* City and country */}
+                <div className="mt-3 flex flex-wrap items-center
+                  gap-2 text-[14px] font-medium text-[#555]">
 
-                {/* Day pass */}
-                <div className="min-w-[155px] rounded-[12px]
-                  bg-[#C8F135] px-5 py-3">
+                  <MapPin
+                    size={16}
+                    className="shrink-0 text-[#657B00]"
+                    aria-hidden="true"
+                  />
 
-                  <div className="flex items-center gap-2
-                    text-[10px] font-bold uppercase
-                    tracking-[0.1em] text-[#364300]">
-
-                    <Ticket size={15} aria-hidden="true" />
-
-                    {isFreeTrialOnly ? "Visitor access" : "Day pass"}
-                  </div>
-
-                  <p className="mt-1 text-[23px] font-extrabold
-                    tracking-[-0.6px] text-[#111]">
-                    {isFreeTrialOnly
-                      ? "Free trial"
-                      : typedGym.day_pass_price != null
-                        ? formatPrice(typedGym)
-                        : "Not confirmed"}
-                  </p>
+                  <span>
+                    {[typedGym.city, countryName]
+                      .filter(Boolean)
+                      .join(", ")}
+                  </span>
                 </div>
 
-                {/* Showers */}
-                <div className="min-w-[155px] rounded-[12px]
-                  border border-[#E2E2DD] bg-[#F7F7F5] px-5 py-3">
+                {/* Essential visitor information */}
+                <div className="mt-5 flex flex-wrap items-center
+                  gap-x-5 gap-y-3">
 
-                  <div className="flex items-center gap-2
-                    text-[10px] font-bold uppercase
-                    tracking-[0.1em] text-[#657B00]">
+                  {/* Day pass */}
+                  <div className="inline-flex items-center gap-3
+                    rounded-[10px] bg-[#C8F135] px-4 py-2.5">
 
-                    <ShowerHead size={15} aria-hidden="true" />
-                    Facilities
+                    <Ticket
+                      size={22}
+                      strokeWidth={1.8}
+                      className="shrink-0 text-[#364300]"
+                      aria-hidden="true"
+                    />
+
+                    <div>
+                      <p className="text-[10px] font-bold uppercase
+                        tracking-[0.08em] text-[#364300]">
+                        {isFreeTrialOnly ? "Visitor access" : "Day pass"}
+                      </p>
+
+                      <p className="text-[20px] font-extrabold
+                        leading-tight tracking-[-0.5px] text-[#111]">
+                        {isFreeTrialOnly
+                          ? "Free trial"
+                          : typedGym.day_pass_price != null
+                            ? formatPrice(typedGym)
+                            : "Not confirmed"}
+                      </p>
+                    </div>
                   </div>
 
-                  <p className="mt-2 text-[14px] font-bold text-[#222]">
-                    {typedGym.shower === true
-                      ? "Showers available"
-                      : typedGym.shower === false
-                        ? "No showers"
-                        : "Showers not confirmed"}
-                  </p>
-                </div>
+                  {/* Showers */}
+                  {typedGym.shower !== null &&
+                    typedGym.shower !== undefined && (
+                      <div className="inline-flex items-center gap-2
+                        text-[13px] font-semibold text-[#444]">
 
+                        <ShowerHead
+                          size={19}
+                          strokeWidth={1.8}
+                          className="text-[#657B00]"
+                          aria-hidden="true"
+                        />
+
+                        <span>
+                          {typedGym.shower
+                            ? "Showers available"
+                            : "No showers"}
+                        </span>
+                      </div>
+                    )}
+
+                </div>
               </div>
+
+              {/* Gym photo */}
+              {displayImageUrl && (
+                <div className="overflow-hidden rounded-[14px]
+                  border border-[#D5DCC3]">
+
+                  <img
+                    src={displayImageUrl}
+                    alt={typedGym.name}
+                    className="aspect-[16/10] w-full object-cover"
+                  />
+
+                </div>
+              )}
             </div>
-
-            {/* Only show media when available */}
-            {displayImageUrl && (
-              <div className="overflow-hidden rounded-[14px]
-                border border-[#E2E2DD]">
-
-                <img
-                  src={displayImageUrl}
-                  alt={typedGym.name}
-                  className="aspect-[4/3] w-full object-cover"
-                />
-
-              </div>
-            )}
           </div>
-        </div>
-      </section>
+        </section>
 
       <GymPageContent
         gym={typedGym}
