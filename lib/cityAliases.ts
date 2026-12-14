@@ -326,6 +326,130 @@ export const CITY_SLUG_ALIASES: Record<string, Record<string, string>> = {
     },
 };
 
+const EXTRA_CITY_SLUG_ALIASES: Record<string, Record<string, string>> = {
+  NZ: {
+    "glen-innes": "auckland",
+    "highland-park": "auckland",
+    kelston: "auckland",
+    "royal-oak": "auckland",
+    "mairangi-bay": "auckland",
+    ormiston: "auckland",
+    barrington: "christchurch",
+    bishopdale: "christchurch",
+    "new-plymouth-cbd": "new-plymouth",
+    papamoa: "tauranga",
+  },
+
+  DK: {
+    "aarhus-c": "aarhus",
+    "aarhus-n": "aarhus",
+    "viby-j": "aarhus",
+    risskov: "aarhus",
+    brabrand: "aarhus",
+    tilst: "aarhus",
+    hojbjerg: "aarhus",
+    "aalborg-so": "aalborg",
+    "esbjerg-n": "esbjerg",
+    "randers-c": "randers",
+    "randers-nv": "randers",
+    "randers-so": "randers",
+  },
+
+  US: {
+    "new-york-city": "new-york",
+    brooklyn: "new-york",
+    "staten-island": "new-york",
+    hermitage: "nashville",
+  },
+
+  AU: {
+    "botanic-ridge": "melbourne",
+    "clyde-north": "melbourne",
+    "cranbourne-west": "melbourne",
+    kalkallo: "melbourne",
+    lilydale: "melbourne",
+    lynbrook: "melbourne",
+    officer: "melbourne",
+    pakenham: "melbourne",
+    tarneit: "melbourne",
+    wollert: "melbourne",
+
+    winnellie: "darwin",
+
+    gungahlin: "canberra",
+    charnwood: "canberra",
+    wanniassa: "canberra",
+
+    invermay: "launceston",
+    "south-launceston": "launceston",
+
+    "north-wollongong": "wollongong",
+    coniston: "wollongong",
+
+    corio: "geelong",
+    newcomb: "geelong",
+  },
+
+  CA: {
+    dartmouth: "halifax",
+    bedford: "halifax",
+    "lower-sackville": "halifax",
+    chicoutimi: "saguenay",
+    jonquiere: "saguenay",
+  },
+
+  ES: {
+    "bravo-murillo": "madrid",
+    hortaleza: "madrid",
+    "palma-de-mallorca": "palma",
+  },
+
+  BR: {
+    guara: "brasilia",
+  },
+
+  JP: {
+    "sapporo-city": "sapporo",
+  },
+
+  PH: {
+    "makati-city": "makati",
+  },
+
+  HK: {
+    "kwun-tong": "hong-kong",
+  },
+
+  SE: {
+    oxie: "malmo",
+  },
+
+  GB: {
+    wallington: "london",
+  },
+
+  ZA: {
+    sandton: "johannesburg",
+    randburg: "johannesburg",
+    roodepoort: "johannesburg",
+  },
+};
+
+const EXTRA_ALIAS_TARGET_STATES: Record<string, Record<string, string>> = {
+  US: {
+    "new-york": "NY",
+    nashville: "TN",
+  },
+  AU: {
+    melbourne: "VIC",
+    darwin: "NT",
+    canberra: "ACT",
+    launceston: "TAS",
+    wollongong: "NSW",
+    geelong: "VIC",
+  },
+};
+
 // Keep existing city URLs for the primary state; qualify homonyms elsewhere.
 const PRIMARY_CITY_STATES: Record<string, Record<string, string>> = {
   US: {
@@ -346,19 +470,48 @@ export function resolveCitySlug(
 ) {
   const country = countryCode.toUpperCase();
   const normalized = citySlug.toLowerCase().replace(/-3$/, "");
-  let canonical = CITY_SLUG_ALIASES[country]?.[normalized] || normalized;
+  const state = stateCode?.trim().toUpperCase();
+
+  const extraAlias =
+    EXTRA_CITY_SLUG_ALIASES[country]?.[normalized];
+
+  const expectedState = extraAlias
+    ? EXTRA_ALIAS_TARGET_STATES[country]?.[extraAlias]
+    : undefined;
+
+  if (
+    expectedState &&
+    state &&
+    /^[A-Z]{2,3}$/.test(state) &&
+    state !== expectedState
+  ) {
+    return `${normalized}-${state.toLowerCase()}`;
+  }
+
+  let canonical =
+    extraAlias ||
+    CITY_SLUG_ALIASES[country]?.[normalized] ||
+    normalized;
+
   const primaryStates = PRIMARY_CITY_STATES[country] || {};
   const qualified = canonical.match(/^(.+)-([a-z]{2})$/);
-  if (qualified && primaryStates[qualified[1]] === qualified[2].toUpperCase()) {
+
+  if (
+    qualified &&
+    primaryStates[qualified[1]] === qualified[2].toUpperCase()
+  ) {
     canonical = qualified[1];
   }
-  const state = stateCode?.trim().toUpperCase();
+
   const primary = primaryStates[canonical];
-  return primary && state && /^[A-Z]{2}$/.test(state) && state !== primary
+
+  return primary &&
+    state &&
+    /^[A-Z]{2}$/.test(state) &&
+    state !== primary
     ? `${canonical}-${state.toLowerCase()}`
     : canonical;
 }
-
 export function formatCityPageName(
   countryCode: string,
   citySlug: string,
