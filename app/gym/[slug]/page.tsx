@@ -24,6 +24,7 @@ import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import { getChainForGym } from "@/lib/chains";
 import { GymPageContent } from "../../components/GymPanels";
+import { Ticket, ShowerHead, MapPin } from "lucide-react";
 
 type GymPageProps = {
   params: Promise<{
@@ -769,77 +770,129 @@ if (typedGym.country && typedGym.city) {
       }}
     />
     <main className="min-h-screen bg-[#F7F7F5] font-[family-name:var(--font-space)]">
-      <section className="relative overflow-hidden bg-[#0C0C0C]">
-        <div className="pointer-events-none absolute -right-10 -top-20 h-80 w-80 rounded-full bg-[#C8F135]/5" />
-        <div className="pointer-events-none absolute right-16 top-8 h-44 w-44 rounded-full bg-[#C8F135]/[0.03]" />
-
-        <div className="relative mx-auto max-w-7xl px-6 py-5">
+      {/* Navigation */}
+      <div className="bg-[#0C0C0C]">
+        <div className="mx-auto max-w-7xl px-6 py-5">
           <Header />
+        </div>
+      </div>
 
-          <div className="grid gap-10 pb-16 pt-14 lg:grid-cols-[1.1fr_0.9fr]">
-            <div>
-              <Breadcrumbs light items={breadcrumbItems} />
+      {/* Gym hero */}
+      <section className="bg-[#F7F7F5]">
+        <div className="mx-auto max-w-7xl px-6 pb-4 pt-7 sm:pt-9">
 
-              <div className="mb-4 mt-8">
-                <span
-                  className={`inline-flex rounded-full px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-[0.1em] ${getGymTypeBadgeClass(typedGym.type)}`}
-                >
-                  {formatGymType(typedGym.type)}
-                </span>
-              </div>
+          <Breadcrumbs items={breadcrumbItems} />
 
-              <h1 className="max-w-3xl text-[48px] font-extrabold leading-[0.95] tracking-[-2px] text-white md:text-[68px]">
+          <div
+            className={`mt-7 grid items-center gap-8 rounded-[20px]
+              border border-[#E2E2DD] bg-white p-6 sm:p-9
+              ${displayImageUrl
+                ? "lg:grid-cols-[1.15fr_0.85fr]"
+                : "grid-cols-1"
+              }`}
+          >
+            <div className="min-w-0">
+
+              <span
+                className={`inline-flex rounded-full px-3 py-1.5
+                  text-[11px] font-bold uppercase tracking-[0.12em]
+                  ${getGymTypeBadgeClass(typedGym.type)}`}
+              >
+                {formatGymType(typedGym.type)}
+              </span>
+
+              <h1 className="mt-4 max-w-4xl break-words text-[32px]
+                font-extrabold leading-[1.08] tracking-[-1.2px]
+                text-[#111] sm:text-[42px] lg:text-[48px]">
                 {typedGym.name}
               </h1>
 
-              <p className="mt-5 max-w-md text-[14px] leading-relaxed text-[#777]">
-                {isFreeTrialOnly
-                  ? `Check free trial access for ${typedGym.name}. See shower availability, facilities and location before you go.`
-                  : `Check the gym day pass price for ${typedGym.name}. See shower availability, facilities and location before you go.`}
+              <div className="mt-4 flex flex-wrap items-center
+                gap-2 text-[14px] font-medium text-[#666]">
+
+                <MapPin
+                  size={17}
+                  className="shrink-0 text-[#657B00]"
+                  aria-hidden="true"
+                />
+
+                <span>
+                  {[typedGym.city, countryName]
+                    .filter(Boolean)
+                    .join(", ")}
+                </span>
+              </div>
+
+              <p className="mt-4 max-w-xl text-[14px]
+                leading-relaxed text-[#666]">
+                Day pass prices, access conditions, facilities
+                and everything you need to know before your visit.
               </p>
 
-              <div className="mt-6 flex flex-wrap gap-2">
+              <div className="mt-7 flex flex-wrap gap-3">
 
-                <span className="rounded-full bg-[#C8F135] px-4 py-2 text-[12px] font-bold text-[#0C0C0C]">
-                  💰 {formatPrice(typedGym)}
-                </span>
+                {/* Day pass */}
+                <div className="min-w-[155px] rounded-[12px]
+                  bg-[#C8F135] px-5 py-3">
 
-                <span className="rounded-full border border-[#2a2a2a] bg-white/5 px-4 py-2 text-[12px] font-bold text-[#aaa]">
-                  🚿 {formatShower(typedGym)}
-                </span>
+                  <div className="flex items-center gap-2
+                    text-[10px] font-bold uppercase
+                    tracking-[0.1em] text-[#364300]">
 
-                {typedGym.city && (
-                  <span className="rounded-full border border-[#2a2a2a] bg-white/5 px-4 py-2 text-[12px] font-bold text-[#aaa]">
-                    📍 {typedGym.city}
-                  </span>
-                )}
+                    <Ticket size={15} aria-hidden="true" />
 
-                {typedGym.country && (
-                  <span className="rounded-full border border-[#2a2a2a] bg-white/5 px-4 py-2 text-[12px] font-bold text-[#aaa]">
-                    {getCountryName(typedGym.country)}
-                  </span>
-                )}
-              </div>
-            </div>
-
-            <div className="rounded-[24px] border border-[#1e1e1e] bg-[#111] p-4">
-              <div className="rounded-[24px] border border-[#1e1e1e] bg-[#111] p-4">
-                {displayImageUrl ? (
-                  <img
-                    src={displayImageUrl}
-                    alt={typedGym.name}
-                    className="h-[320px] w-full rounded-[18px] object-cover"
-                  />
-                ) : (
-                  <div className="flex h-[320px] items-center justify-center rounded-[18px] bg-[#171717] text-[#888]">
-                    Photo coming soon
+                    {isFreeTrialOnly ? "Visitor access" : "Day pass"}
                   </div>
-                )}
+
+                  <p className="mt-1 text-[23px] font-extrabold
+                    tracking-[-0.6px] text-[#111]">
+                    {isFreeTrialOnly
+                      ? "Free trial"
+                      : typedGym.day_pass_price != null
+                        ? formatPrice(typedGym)
+                        : "Not confirmed"}
+                  </p>
+                </div>
+
+                {/* Showers */}
+                <div className="min-w-[155px] rounded-[12px]
+                  border border-[#E2E2DD] bg-[#F7F7F5] px-5 py-3">
+
+                  <div className="flex items-center gap-2
+                    text-[10px] font-bold uppercase
+                    tracking-[0.1em] text-[#657B00]">
+
+                    <ShowerHead size={15} aria-hidden="true" />
+                    Facilities
+                  </div>
+
+                  <p className="mt-2 text-[14px] font-bold text-[#222]">
+                    {typedGym.shower === true
+                      ? "Showers available"
+                      : typedGym.shower === false
+                        ? "No showers"
+                        : "Showers not confirmed"}
+                  </p>
+                </div>
+
               </div>
             </div>
+
+            {/* Only show media when available */}
+            {displayImageUrl && (
+              <div className="overflow-hidden rounded-[14px]
+                border border-[#E2E2DD]">
+
+                <img
+                  src={displayImageUrl}
+                  alt={typedGym.name}
+                  className="aspect-[4/3] w-full object-cover"
+                />
+
+              </div>
+            )}
           </div>
         </div>
-        
       </section>
 
       <GymPageContent
