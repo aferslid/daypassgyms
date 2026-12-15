@@ -7,6 +7,7 @@ import {
   FaMapMarkerAlt, FaBuilding, FaFlag, FaTicketAlt, FaCalendarAlt,
 } from "react-icons/fa";
 import TrackedOutboundLink from "@/app/components/TrackedOutboundLink";
+import { noDayPass } from "@/lib/visitorPass";
 
 type Features = {
   access_gender: string | null;
@@ -116,9 +117,9 @@ function GymPricing({ gym, dayPassLabel, isFreeTrialOnly }: { gym: VisitGym; day
       <div className="mt-5 grid gap-3 sm:grid-cols-3">
         <div className={`rounded-xl border p-4 ${hasDay ? "border-[#DDE6B0] bg-[#F2F8D9]" : "border-[#E8E8E4] bg-[#F5F5F3]"}`}>
           <div className="flex items-center gap-2 text-xs font-bold text-[#4C5919]"><FaTicketAlt aria-hidden="true" /> Day pass</div>
-          <p className={`mt-3 break-words font-extrabold leading-tight text-[#111] ${hasDay ? "text-[28px] tracking-[-0.8px]" : "text-sm"}`}>{isFreeTrialOnly ? "Free trial only" : dayPassLabel === "Price unknown" ? "Not confirmed" : dayPassLabel}</p>
+          <p className={`mt-3 break-words font-extrabold leading-tight text-[#111] ${hasDay ? "text-[28px] tracking-[-0.8px]" : "text-sm"}`}>{noDayPass(gym) ? "Not available" : isFreeTrialOnly ? "Free trial only" : !hasDay && weekKnown ? "Not confirmed" : dayPassLabel === "Price unknown" ? "Not confirmed" : dayPassLabel}</p>
         </div>
-        <div className="rounded-xl border border-[#E8E8E4] bg-[#F5F5F3] p-4">
+        <div className={`rounded-xl border p-4 ${!hasDay && weekKnown ? "border-[#DDE6B0] bg-[#F2F8D9]" : "border-[#E8E8E4] bg-[#F5F5F3]"}`}>
           <div className="flex items-center gap-2 text-xs font-bold text-[#555]"><FaCalendarAlt aria-hidden="true" /> Week pass</div>
           <p className={`mt-3 break-words font-extrabold text-[#111] ${weekKnown ? "text-xl" : "text-sm text-[#666]"}`}>{weekLabel}</p>
         </div>
@@ -128,6 +129,7 @@ function GymPricing({ gym, dayPassLabel, isFreeTrialOnly }: { gym: VisitGym; day
         </div>
       </div>
       <div className="mt-5 border-t border-[#E8E8E4] pt-4">
+        {gym.day_pass_note?.trim() && gym.day_pass_note !== "Free trial only" && (hasDay || weekKnown || noDayPass(gym)) && <p className="mb-3 text-sm leading-relaxed text-[#555]">{gym.day_pass_note}</p>}
         {verified && !Number.isNaN(verified.getTime()) && <p className="text-xs font-bold text-[#555]">Price last verified {verified.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" })}</p>}
         <p className="mt-1 text-xs leading-relaxed text-[#666]">Prices and access conditions may change. Confirm the current offer and visitor eligibility before training.</p>
       </div>

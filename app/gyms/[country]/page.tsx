@@ -1,5 +1,6 @@
 export const revalidate = 86400;
 import Link from "next/link";
+import { visitorPassLabel } from "@/lib/visitorPass";
 import { supabase } from "@/lib/supabase";
 import countriesList from "world-countries";
 import Footer from "@/app/components/Footer";
@@ -35,6 +36,8 @@ type Gym = {
   state_code: string | null;
   photo_url: string | null;
   day_pass_price: number | null;
+  week_pass_price: number | null;
+  day_pass_note: string | null;
   currency: string | null;
   shower: boolean | null;
   free_trial: boolean | null;
@@ -254,13 +257,7 @@ function resolveCountryFromSlug(slug: string) {
 
 
 function formatPrice(gym: Gym) {
-  if (gym.day_pass_price === null || gym.day_pass_price === undefined) {
-    return "Price unknown";
-  }
-
-  return `${new Intl.NumberFormat().format(gym.day_pass_price)} ${
-    gym.currency || ""
-  }`;
+  return visitorPassLabel(gym);
 }
 
 function formatShower(gym: Gym) {
@@ -288,7 +285,7 @@ export async function generateMetadata({
   const socialTitle = `${title} | DayPassGyms`;
 
   const description =
-    `Find gyms offering day passes in ${countryName}. ` +
+    `Find gyms offering day passes or short-term access in ${countryName}. ` +
     `Compare prices, showers, lockers, Wi-Fi and visitor access before you train.`;
 
   const canonicalUrl =
@@ -338,7 +335,7 @@ async function fetchAllCountryGyms(countryCode: string | null): Promise<Gym[]> {
     const { data, error } = await supabase
       .from("spots")
       .select(
-        "id, name, type, description, country, city, state_code, photo_url, day_pass_price, currency, shower, free_trial"
+        "id, name, type, description, country, city, state_code, photo_url, day_pass_price, week_pass_price, day_pass_note, currency, shower, free_trial"
       )
       .eq("country", countryCode)
       .order("name")
@@ -553,7 +550,7 @@ const regions = supportsRegions
             </h1>
 
             <p className="mt-5 max-w-lg text-[14px] leading-relaxed text-[#777]">
-              Find gyms with day passes in {countryName}. Compare single-visit
+              Find gyms with day passes or short-term access in {countryName}. Compare single-visit
               prices, facilities and visitor access, and find a gym without a
               membership.
             </p>
@@ -800,7 +797,7 @@ const regions = supportsRegions
                             <strong className="text-[#0C0C0C]">
                               {cities.length} {cities.length === 1 ? "city" : "cities"}
                             </strong>{" "}
-                            in {countryName} with day-pass information.
+                            in {countryName} with day-pass or short-term access information.
                           </p>
 
                           <p>

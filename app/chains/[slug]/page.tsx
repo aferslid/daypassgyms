@@ -6,6 +6,7 @@ import Footer from "@/app/components/Footer";
 import { getChain, CHAINS } from "@/lib/chains";
 import { getChainGyms, paidPrice, type ChainGym } from "@/lib/chainGyms";
 import { slugify } from "@/lib/slugify";
+import { visitorPassLabel, weekPrice } from "@/lib/visitorPass";
 
 export const revalidate = 86400;
 export const dynamicParams = true;
@@ -53,7 +54,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!chain) notFound();
   return {
     title: `${chain.name} Day Pass: Prices & Gym Locations`,
-    description: `Compare recorded ${chain.name} day-pass prices by country and club. Find single-visit options, introductory offers and local gym listings on DayPassGyms.`,
+    description: `Compare recorded ${chain.name} day-pass prices by country and club. Find single-visit options, weekly passes, introductory offers and local gym listings on DayPassGyms.`,
     alternates: { canonical: `/chains/${chain.slug}` },
   };
 }
@@ -66,6 +67,7 @@ export default async function ChainPage({ params }: Props) {
   if (!gyms.length) notFound();
   const groups = groupByCountry(gyms);
   const paidCount = gyms.filter((gym) => paidPrice(gym) !== null).length;
+  const weekCount = gyms.filter((gym) => weekPrice(gym) !== null).length;
   const trialCount = gyms.filter((gym) => gym.free_trial === true).length;
   const singleRange = groups.length === 1 && groups[0].prices.size === 1
     ? [...groups[0].prices].map(([currency, prices]) => priceRange(prices, currency))[0]
@@ -91,7 +93,7 @@ export default async function ChainPage({ params }: Props) {
         </section>
         <section className="mx-auto max-w-7xl px-6 py-10 text-[#0C0C0C]">
           <h2 className="text-2xl font-extrabold">How much is a {chain.name} day pass?</h2>
-          <p className="mt-3 max-w-3xl text-sm leading-relaxed text-[#555]">Our directory has {paidCount} {paidCount === 1 ? "location" : "locations"} with a recorded paid single-visit price{trialCount > 0 ? ` and ${trialCount} with a recorded free-trial offer (some locations may have both)` : ""}. The prices below are based on listed clubs only, not a universal brand tariff. Offers, taxes and visitor eligibility can change.</p>
+          <p className="mt-3 max-w-3xl text-sm leading-relaxed text-[#555]">Our directory has {paidCount} {paidCount === 1 ? "location" : "locations"} with a recorded paid single-visit price{trialCount > 0 ? ` and ${trialCount} with a recorded free-trial offer (some locations may have both)` : ""}. {weekCount > 0 && `${weekCount} locations also have a recorded weekly price. `}The prices below are based on listed clubs only, not a universal brand tariff. Offers, taxes and visitor eligibility can change.</p>
           <div className="mt-6 overflow-x-auto rounded-2xl border border-[#DDDDD6] bg-white">
             <table className="w-full text-left text-sm">
               <thead className="bg-[#F1F1EC]"><tr><th scope="col" className="p-4">Country</th><th scope="col" className="p-4">Listed day-pass prices</th><th scope="col" className="p-4 text-right">Gyms</th></tr></thead>
@@ -100,7 +102,7 @@ export default async function ChainPage({ params }: Props) {
                   <tr key={group.code} className="border-t border-[#E8E8E0]">
                     <td className="p-4 font-bold"><a href={`#country-${group.code || "other"}`} className="hover:underline">{group.name}</a></td>
                     <td className="p-4">
-                      {group.prices.size > 0 ? [...group.prices].map(([currency, prices]) => <div key={currency}>{priceRange(prices, currency)} <span className="text-xs text-[#666]">({prices.length} {prices.length === 1 ? "gym" : "gyms"})</span></div>) : "Free-trial listings only"}
+                      {group.prices.size > 0 ? [...group.prices].map(([currency, prices]) => <div key={currency}>{priceRange(prices, currency)} <span className="text-xs text-[#666]">({prices.length} {prices.length === 1 ? "gym" : "gyms"})</span></div>) : group.gyms.some(gym => weekPrice(gym) !== null) ? "Weekly passes listed (no daily price recorded)" : "Free-trial listings only"}
                     </td>
                     <td className="p-4 text-right">{group.gyms.length}</td>
                   </tr>
@@ -122,8 +124,8 @@ export default async function ChainPage({ params }: Props) {
                       <Link key={gym.id} href={`/gym/${slugify(gym.name)}-${gym.id}`} className="rounded-xl border border-[#DDDDD6] p-4 transition hover:border-[#92988C]">
                         <h3 className="font-bold">{gym.name}</h3>
                         <p className="mt-1 text-xs text-[#555]">{[gym.city, gym.state_code].filter(Boolean).join(", ") || group.name}</p>
-                        <p className="mt-3 text-sm font-bold">{value !== null ? `${amount(value)} ${gym.currency!.trim().toUpperCase()}` : "Free trial"}</p>
-                        {value !== null && gym.free_trial === true && <p className="mt-1 text-xs text-[#555]">Free trial also listed</p>}
+                        <p className="mt-3 text-sm font-bold">{visitorPassLabel(gym)}</p>
+                        {(value !== null || weekPrice(gym) !== null) && gym.free_trial === true && <p className="mt-1 text-xs text-[#555]">Free trial also listed</p>}
                         {gym.price_verified_at && <p className="mt-2 text-xs text-[#666]">Price / offer last checked: {gym.price_verified_at.slice(0, 10)}</p>}
                       </Link>
                     );

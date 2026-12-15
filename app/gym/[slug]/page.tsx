@@ -25,6 +25,7 @@ import { unstable_cache } from "next/cache";
 import { getChainForGym } from "@/lib/chains";
 import { GymPageContent } from "../../components/GymPanels";
 import { Ticket, MapPin } from "lucide-react";
+import { weekPrice, dayPrice, formatPassAmount, noDayPass } from "@/lib/visitorPass";
 
 type GymPageProps = {
   params: Promise<{
@@ -230,8 +231,9 @@ export async function generateMetadata({ params }: GymPageProps) {
   }
 
   const hasPaidPrice =
-  gym.day_pass_price !== null &&
-  gym.day_pass_price !== undefined;
+  dayPrice(gym) !== null;
+const weeklyPrice = weekPrice(gym);
+const weeklyLabel = weeklyPrice !== null ? formatPassAmount(weeklyPrice, gym.currency) : null;
 
 const priceLabel = hasPaidPrice
   ? `${new Intl.NumberFormat("en-US", {
@@ -246,9 +248,8 @@ const locationLabel = [gym.city, gym.country_full]
 const titleLocation =
   gym.city || gym.country_full || "";
 
-const isFreeTrialOnly =
-  gym.day_pass_note === "Free trial only" ||
-  (gym.free_trial === true && !hasPaidPrice);
+const isFreeTrialOnly = !hasPaidPrice && weeklyPrice === null &&
+  (gym.day_pass_note === "Free trial only" || gym.free_trial === true);
 
 const nameAlreadySaysGym =
   /\b(gym|fitness)\b/i.test(gym.name);
@@ -267,7 +268,11 @@ const verifiedLabel = gym.price_verified_at
 
 let title: string;
 
-if (isFreeTrialOnly) {
+if (!hasPaidPrice && weeklyLabel) {
+  const withPrice = `${gym.name} Week Pass: ${weeklyLabel}`;
+  title = titleLocation && `${withPrice} | ${titleLocation}`.length <= 60
+    ? `${withPrice} | ${titleLocation}` : withPrice;
+} else if (isFreeTrialOnly) {
   const withLocation = titleLocation
     ? `${gym.name} Free Trial | ${titleLocation}`
     : `${gym.name} Free Trial`;
@@ -305,7 +310,9 @@ if (isFreeTrialOnly) {
       : withoutPrice;
 }
 
-const description = isFreeTrialOnly
+const description = !hasPaidPrice && weeklyLabel
+  ? `Gym week pass at ${gym.name}: ${weeklyLabel}${locationLabel ? ` in ${locationLabel}` : ""}. ${noDayPass(gym) ? "No day pass available." : "Day pass not confirmed."}${gym.free_trial === true ? " Free trial also listed." : ""}${verifiedLabel ? ` Price checked ${verifiedLabel}.` : ""} See visitor access and facilities.`
+  : isFreeTrialOnly
   ? `Free trial available at ${gym.name}${
       locationLabel ? ` in ${locationLabel}` : ""
     }.${verifiedLabel ? ` Access checked ${verifiedLabel}.` : ""} See facilities, showers, lockers and visitor access.`
@@ -496,7 +503,7 @@ function RelatedGymCard({ gym }: { gym: RelatedGym }) {
         )}
 
         <span className="rounded-full bg-white px-3 py-1 text-[11px] font-bold text-[#555]">
-          Day: {formatPrice(gym)}
+          Day: {noDayPass(gym) ? "Not available" : dayPrice(gym) === null && weekPrice(gym) !== null ? "Not confirmed" : formatPrice(gym)}
         </span>
 
         {gym.week_pass_price !== null &&
@@ -545,6 +552,7 @@ const gymChain =
   (
     (Number(typedGym.day_pass_price) > 0 &&
       typedGym.currency?.trim()) ||
+    weekPrice(typedGym) !== null ||
     typedGym.free_trial === true
   )
     ? getChainForGym(
@@ -554,11 +562,9 @@ const gymChain =
       )
     : undefined;
 
-  const isFreeTrialOnly =
-  typedGym.day_pass_note === "Free trial only" ||
-  (typedGym.free_trial === true &&
-    (typedGym.day_pass_price === null ||
-      typedGym.day_pass_price === undefined));
+  const weeklyPrice = weekPrice(typedGym);
+  const isFreeTrialOnly = dayPrice(typedGym) === null && weeklyPrice === null &&
+    (typedGym.day_pass_note === "Free trial only" || typedGym.free_trial === true);
 
   const canonicalSlug = `${slugify(typedGym.name)}-${typedGym.id}`;
 
@@ -701,20 +707,26 @@ const breadcrumbStructuredData = {
       hasMap: typedGym.google_maps_url,
     }),
 
-    ...(typedGym.day_pass_price !== null &&
-    typedGym.day_pass_price !== undefined &&
-    typedGym.currency
+    ...(dayPrice(typedGym) !== null
       ? {
           makesOffer: {
             "@type": "Offer",
             name: "Gym day pass",
-            price: typedGym.day_pass_price,
+            price: dayPrice(typedGym),
             priceCurrency: typedGym.currency,
             url: gymUrl,
             availability: "https://schema.org/InStock",
           },
         }
-      : {}),
+      : weeklyPrice !== null ? {
+          makesOffer: {
+            "@type": "Offer",
+            name: "Gym week pass",
+            price: weeklyPrice,
+            priceCurrency: typedGym.currency,
+            url: gymUrl,
+          },
+        } : {}),
   };
 
   const cityGyms: RelatedGym[] = [];
@@ -838,11 +850,12 @@ if (typedGym.country && typedGym.city) {
                     <Ticket size={16} aria-hidden="true" />
 
                     <span>
-                      {isFreeTrialOnly
-                        ? "Free trial"
-                        : typedGym.day_pass_price != null
-                          ? `Day pass · ${formatPrice(typedGym)}`
-                          : "Day pass · Not confirmed"}
+                      {dayPrice(typedGym) !== null
+                        ? `Day pass · ${formatPrice(typedGym)}`
+                        : weeklyPrice !== null
+                          ? `Week pass · ${formatPassAmount(weeklyPrice, typedGym.currency)}`
+                          : isFreeTrialOnly ? "Free trial"
+                          : noDayPass(typedGym) ? "No day pass available" : "Day pass · Not confirmed"}
                     </span>
 
                   </div>

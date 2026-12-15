@@ -1,5 +1,6 @@
 export const revalidate = 86400;
 import Link from "next/link";
+import { visitorPassLabel } from "@/lib/visitorPass";
 import { cache } from "react";
 import { supabase } from "@/lib/supabase";
 import countriesList from "world-countries";
@@ -37,6 +38,7 @@ type Gym = {
   state_code: string | null;
   photo_url: string | null;
   day_pass_price: number | null;
+  week_pass_price: number | null;
   day_pass_note: string | null;
   currency: string | null;
   shower: boolean | null;
@@ -186,21 +188,7 @@ function resolveCountryFromSlug(slug: string) {
 
 
 function formatPrice(gym: Gym) {
-  if (
-    gym.free_trial === true &&
-    (gym.day_pass_price === null || gym.day_pass_price === undefined)
-  ) {
-    return "Free trial only";
-  }
-
-  if (gym.day_pass_price === null || gym.day_pass_price === undefined) {
-    if (gym.day_pass_note) return gym.day_pass_note;
-    return "Price unknown";
-  }
-
-  return `${new Intl.NumberFormat().format(gym.day_pass_price)} ${
-    gym.currency || ""
-  }`;
+  return visitorPassLabel(gym);
 }
 
 function formatShower(gym: Gym) {
@@ -401,7 +389,7 @@ async function fetchCityGymsUncached(
   if (!countryCode) return [];
 
   const fields =
-    "id, name, type, description, country, city, state_code, photo_url, day_pass_price, day_pass_note, currency, shower, free_trial";
+    "id, name, type, description, country, city, state_code, photo_url, day_pass_price, week_pass_price, day_pass_note, currency, shower, free_trial";
 
   const cityRows = await fetchCountryCities(countryCode);
 
@@ -737,7 +725,7 @@ const relatedCities = Array.from(
             </h1>
 
             <p className="mt-5 max-w-lg text-[14px] leading-relaxed text-[#777]">
-              Find gyms with day passes in {cityName}, {countryName}. Compare
+              Find gyms with day passes or short-term access in {cityName}, {countryName}. Compare
               single-visit prices, facilities and visitor access, and find a gym
               without a membership.
             </p>
@@ -797,7 +785,7 @@ const relatedCities = Array.from(
 
           <p className="mt-1 text-[13px] text-[#999]">
             {cityName} currently has {(gyms || []).length} listed gym
-            {(gyms || []).length > 1 ? "s" : ""} with day-pass information.
+            {(gyms || []).length > 1 ? "s" : ""} with day-pass or short-term access information.
           </p>
         </div>
 
@@ -881,7 +869,7 @@ const relatedCities = Array.from(
                                       <strong className="text-[#0C0C0C]">
                                         {gyms.length} {gyms.length === 1 ? "gym" : "gyms"}
                                       </strong>{" "}
-                                      in {cityName}, {countryName} with day-pass information.
+                                      in {cityName}, {countryName} with day-pass or short-term access information.
                                     </p>
 
                                     {priceRanges.length > 0 && (

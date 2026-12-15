@@ -62,20 +62,12 @@ type MapMarker = {
 
 
 function formatPrice(spot: Spot) {
-  if (
-    spot.free_trial === true &&
-    (spot.day_pass_price === null || spot.day_pass_price === undefined)
-  ) {
-    return "Free trial only";
+  if (spot.day_pass_price != null) {
+    return `${new Intl.NumberFormat().format(spot.day_pass_price)} ${spot.currency || ""}`.trim();
   }
-
-  if (spot.day_pass_price === null || spot.day_pass_price === undefined) {
-    return spot.day_pass_note || "Price unknown";
-  }
-
-  return `${new Intl.NumberFormat().format(spot.day_pass_price)} ${
-    spot.currency || ""
-  }`;
+  if (Number(spot.week_pass_price) > 0 && spot.currency?.trim()) return "Day pass not confirmed";
+  if (spot.free_trial === true) return "Free trial";
+  return spot.day_pass_note || "Price unknown";
 }
 
 function formatShower(spot: Spot) {
@@ -393,7 +385,7 @@ export default function GymMap() {
             </span>
 
             {selectedSpot.free_trial === true &&
-            selectedSpot.day_pass_price != null && (
+            (selectedSpot.day_pass_price != null || Number(selectedSpot.week_pass_price) > 0) && (
               <span className="inline-flex items-center gap-1 rounded-full bg-[#F2F2F0] px-3 py-1 text-[#555]">
                 <Ticket className="h-3.5 w-3.5 text-[#7A9400]" />
                 Free trial
