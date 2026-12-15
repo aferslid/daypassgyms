@@ -199,7 +199,7 @@ export default async function Home() {
               <span className="text-[#C8F135]">anywhere.</span>
             </h1>
 
-            <p className="mt-5 max-w-lg text-[14px] leading-relaxed text-[#777]">
+            <p className="mt-5 max-w-lg text-[14px] leading-relaxed text-[#AAA]">
               Find gyms with day passes near you or while traveling. Browse gym day
               passes by country and city, compare single-visit prices, check facilities
               and train without a membership.
@@ -290,7 +290,7 @@ export default async function Home() {
               <h3 className="text-[16px] font-extrabold tracking-[-0.4px] text-[#111]">
                 {title}
               </h3>
-              <p className="mt-2 text-[13px] leading-relaxed text-[#777]">
+              <p className="mt-2 text-[13px] leading-relaxed text-[#666]">
                 {text}
               </p>
             </div>
@@ -310,7 +310,7 @@ export default async function Home() {
             What to check before visiting a gym.
           </h2>
 
-          <p className="mt-3 max-w-2xl text-[14px] leading-6 text-[#777]">
+          <p className="mt-3 max-w-2xl text-[14px] leading-6 text-[#666]">
             Day-pass rules can vary between gyms. A few quick checks can save
             you from a wasted trip.
           </p>
@@ -377,7 +377,7 @@ export default async function Home() {
                 {item.title}
               </h3>
 
-              <p className="mt-2 text-[13px] leading-relaxed text-[#777]">
+              <p className="mt-2 text-[13px] leading-relaxed text-[#666]">
                 {item.text}
               </p>
             </div>
@@ -419,7 +419,7 @@ export default async function Home() {
                   <div className="text-[32px] font-extrabold tracking-[-1px] text-[#C8F135]">
                     {totalGyms || 0}+
                   </div>
-                  <div className="mt-1 text-[11px] text-[#777]">
+                  <div className="mt-1 text-[11px] text-[#AAA]">
                     gyms listed
                   </div>
                 </div>
@@ -428,7 +428,7 @@ export default async function Home() {
                   <div className="text-[32px] font-extrabold tracking-[-1px] text-white">
                     {countriesCount}
                   </div>
-                  <div className="mt-1 text-[11px] text-[#777]">
+                  <div className="mt-1 text-[11px] text-[#AAA]">
                     countries
                   </div>
                 </div>
@@ -437,7 +437,7 @@ export default async function Home() {
                   <div className="text-[32px] font-extrabold tracking-[-1px] text-white">
                     {citiesCount}
                   </div>
-                  <div className="mt-1 text-[11px] text-[#777]">
+                  <div className="mt-1 text-[11px] text-[#AAA]">
                     cities
                   </div>
                 </div>
@@ -446,21 +446,21 @@ export default async function Home() {
                   <div className="text-[32px] font-extrabold tracking-[-1px] text-[#C8F135]">
                     100%
                   </div>
-                  <div className="mt-1 text-[11px] leading-4 text-[#777]">
+                  <div className="mt-1 text-[11px] leading-4 text-[#AAA]">
                     displayed prices verified
                   </div>
                 </div>
               </div>
 
               <div className="mt-9 border-t border-[#242424] pt-6">
-                <p className="max-w-sm text-[11px] leading-5 text-[#666]">
+                <p className="max-w-sm text-[11px] leading-5 text-[#AAA]">
                   Prices shown on DayPassGyms are checked against official gym sources.
                 </p>
               </div>
             </div>
 
             <div className="p-8 md:p-12">
-              <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#8BAA00]">
+              <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#647800]">
                 EXPLORE OUR COVERAGE
               </p>
 
@@ -476,11 +476,11 @@ export default async function Home() {
                     className="group block"
                   >
                     <div className="mb-2 flex items-center justify-between gap-4">
-                      <span className="text-[13px] font-bold text-[#333] transition group-hover:text-[#8BAA00]">
+                      <span className="text-[13px] font-bold text-[#333] transition group-hover:text-[#647800]">
                         {country.name}
                       </span>
 
-                      <span className="text-[12px] font-bold text-[#888]">
+                      <span className="text-[12px] font-bold text-[#666]">
                         {country.count} gyms
                       </span>
                     </div>
@@ -501,14 +501,14 @@ export default async function Home() {
               </div>
 
               <div className="mt-7 flex flex-col gap-4 border-t border-[#EFEFEB] pt-6 sm:flex-row sm:items-center sm:justify-between">
-                <p className="max-w-md text-[11px] leading-5 text-[#999]">
+                <p className="max-w-md text-[11px] leading-5 text-[#666]">
                   Counts reflect gyms currently listed on DayPassGyms, not the total
                   number of day-pass gyms in each country.
                 </p>
 
                 <Link
                   href="/gyms"
-                  className="shrink-0 text-[12px] font-bold text-[#0C0C0C] hover:text-[#8BAA00]"
+                  className="shrink-0 text-[12px] font-bold text-[#0C0C0C] hover:text-[#647800]"
                 >
                   Explore all countries →
                 </Link>
@@ -553,7 +553,7 @@ export default async function Home() {
         ].map((item) => (
           <div key={item.q} className="rounded-[16px] border border-[#EBEBEB] bg-white p-6">
             <h3 className="font-extrabold text-[#0C0C0C]">{item.q}</h3>
-            <p className="mt-2 text-sm leading-6 text-[#777]">{item.a}</p>
+            <p className="mt-2 text-sm leading-6 text-[#666]">{item.a}</p>
           </div>
         ))}
       </div>
