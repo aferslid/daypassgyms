@@ -47,6 +47,7 @@ type Gym = {
 
 
 const REGION_NAMES: Record<string, Record<string, string>> = {
+  ID: { BA: "Bali" },
   US: {
     AL: "Alabama",
     AK: "Alaska",
