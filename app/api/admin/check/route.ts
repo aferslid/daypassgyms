@@ -1,11 +1,11 @@
-import { cookies } from "next/headers";
+import { isAdminSession } from "@/lib/adminSession";
 import { NextResponse } from "next/server";
 
 export async function GET() {
-  const cookieStore = await cookies();
+
 
   const isAdmin =
-    cookieStore.get("admin_auth")?.value === "true";
+    await isAdminSession();
 
   return NextResponse.json({
     authorized: isAdmin,

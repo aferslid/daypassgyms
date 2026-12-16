@@ -1,6 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import { revalidatePath } from "next/cache";
-import { cookies } from "next/headers";
+import { isAdminSession } from "@/lib/adminSession";
 import { redirect } from "next/navigation";
 import AdminNav from "@/app/components/AdminNav";
 
@@ -15,8 +15,8 @@ function getAdminClient() {
 async function deleteSuggestion(formData: FormData) {
   "use server";
 
-  const cookieStore = await cookies();
-  const isAdmin = cookieStore.get("admin_auth")?.value === "true";
+
+  const isAdmin = await isAdminSession();
 
     if (!isAdmin) {
     throw new Error("Unauthorized");
@@ -34,8 +34,8 @@ async function deleteSuggestion(formData: FormData) {
 async function approveSuggestion(formData: FormData) {
   "use server";
 
-  const cookieStore = await cookies();
-const isAdmin = cookieStore.get("admin_auth")?.value === "true";
+
+const isAdmin = await isAdminSession();
 
 if (!isAdmin) {
   throw new Error("Unauthorized");
@@ -62,8 +62,9 @@ if (!isAdmin) {
 }
 
 export default async function AdminSuggestionsPage() {
-  const cookieStore = await cookies();
-  const isAdmin = cookieStore.get("admin_auth")?.value === "true";
+
+
+  const isAdmin = await isAdminSession();
 
   if (!isAdmin) {
     redirect("/admin");

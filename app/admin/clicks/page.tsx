@@ -1,4 +1,4 @@
-import { cookies } from "next/headers";
+import { isAdminSession } from "@/lib/adminSession";
 import { redirect } from "next/navigation";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
 import { slugify } from "@/lib/slugify";
@@ -33,8 +33,9 @@ function n(value: number | string | null | undefined) {
 }
 
 export default async function AdminClicksPage() {
-  const cookieStore = await cookies();
-  const isAdmin = cookieStore.get("admin_auth")?.value === "true";
+
+
+  const isAdmin = await isAdminSession();
 
   if (!isAdmin) {
     redirect("/admin");

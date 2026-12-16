@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { cookies } from "next/headers";
+import { isAdminSession } from "@/lib/adminSession";
 import { redirect } from "next/navigation";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
 import { slugify } from "@/lib/slugify";
@@ -40,8 +40,9 @@ const date = (iso: string) => new Intl.DateTimeFormat("en-GB", {
 const control = "min-h-11 rounded-lg border border-[#D6D6D0] bg-white px-3 py-2 text-sm text-[#111]";
 
 export default async function AdminTrafficPage({ searchParams }: Props) {
-  const cookieStore = await cookies();
-  if (cookieStore.get("admin_auth")?.value !== "true") redirect("/admin");
+
+
+  if (!(await isAdminSession())) redirect("/admin");
 
   const params = await searchParams;
   const periodInput = value(params.period);
