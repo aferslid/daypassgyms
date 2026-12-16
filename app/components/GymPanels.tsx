@@ -165,7 +165,7 @@ export function GymContact({ gym, mapsUrl = null }: { gym: Contact; mapsUrl?: st
         {website && <TrackedOutboundLink href={website} spotId={gym.id} eventType="website" className={contactLink}><FaGlobe aria-hidden="true" className="shrink-0" /><span>Official website</span><span className="ml-auto" aria-hidden="true">↗</span></TrackedOutboundLink>}
         {phone && <TrackedOutboundLink href={`tel:${phone.replace(/\s/g, "")}`} spotId={gym.id} eventType="phone" className={contactLink}><FaPhone aria-hidden="true" className="shrink-0" /><span className="min-w-0 break-words">{phone}</span></TrackedOutboundLink>}
         {instagram && <TrackedOutboundLink href={instagram} spotId={gym.id} eventType="instagram" className={contactLink}><FaInstagram aria-hidden="true" className="shrink-0 text-[#BD3478]" /><span>Instagram</span><span className="ml-auto" aria-hidden="true">↗</span></TrackedOutboundLink>}
-        {facebook && <a href={facebook} target="_blank" rel="noopener noreferrer" className={contactLink}><FaFacebook aria-hidden="true" className="shrink-0 text-[#1877F2]" /><span>Facebook</span><span className="ml-auto" aria-hidden="true">↗</span></a>}
+        {facebook && <TrackedOutboundLink href={facebook} spotId={gym.id} eventType="facebook" className={contactLink}><FaFacebook aria-hidden="true" className="shrink-0 text-[#1877F2]" /><span>Facebook</span><span className="ml-auto" aria-hidden="true">↗</span></TrackedOutboundLink>}
         {!hasContact && <p className="text-sm leading-relaxed text-[#666]">Contact details have not been confirmed for this gym.</p>}
         {mapsUrl && <TrackedOutboundLink href={mapsUrl} spotId={gym.id} eventType="google_maps" className="flex min-h-11 items-center gap-3 rounded-[10px] bg-[#C8F135] px-4 py-3 text-[13px] font-extrabold text-[#111] transition hover:opacity-85"><FaMapMarkerAlt aria-hidden="true" className="shrink-0 text-lg" /><span>Open in Google Maps</span><span className="ml-auto" aria-hidden="true">↗</span></TrackedOutboundLink>}
       </div>
@@ -211,15 +211,16 @@ function GymDescription({ gym }: { gym: VisitGym }) {
                 )
                 .map((part, index) =>
                   part.startsWith("https://rangeathletic.com/gyms?gym=") ? (
-                    <a
+                    <TrackedOutboundLink
                       key={index}
                       href={part}
-                      target="_blank"
+                      spotId={gym.id}
+                      eventType="partner"
                       rel="noopener noreferrer nofollow"
                       className="font-bold text-[#657B00] underline"
                     >
                       View gym details
-                    </a>
+                    </TrackedOutboundLink>
                   ) : /^(Opening hours|Notes|Access|Payment|Facilities|Requirements|Important|Day pass):$/i.test(part) ? (
                     <strong key={index} className="font-bold text-[#222]">
                       {part}

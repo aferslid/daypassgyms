@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useDirectorySearchAnalytics } from "./useDirectorySearchAnalytics";
 import Link from "next/link";
 import CitySearch from "./CitySearch";
 import { slugify } from "@/lib/slugify";
@@ -28,6 +29,8 @@ export default function CitiesGrid({
     formatCityPageName(countryCode, resolveCitySlug(countryCode, slugify(city)), city)
       .toLowerCase().includes(query.toLowerCase())
   );
+
+  useDirectorySearchAnalytics("city", query, filteredCities.length);
 
   return (
     <>

@@ -2,13 +2,14 @@
 
 import { ReactNode } from "react";
 
-type EventType = "google_maps" | "website" | "instagram" | "phone";
+type EventType = "google_maps" | "website" | "instagram" | "phone" | "facebook" | "partner";
 
 type TrackedOutboundLinkProps = {
   href: string;
   spotId: number;
   eventType: EventType;
   className?: string;
+  rel?: string;
   children: ReactNode;
 };
 
@@ -34,6 +35,7 @@ export default function TrackedOutboundLink({
   spotId,
   eventType,
   className,
+  rel,
   children,
 }: TrackedOutboundLinkProps) {
   function trackClick() {
@@ -61,9 +63,12 @@ export default function TrackedOutboundLink({
     <a
       href={href}
       target={isPhoneLink ? undefined : "_blank"}
-      rel={isPhoneLink ? undefined : "noopener noreferrer"}
+      rel={isPhoneLink ? undefined : (rel ?? "noopener noreferrer")}
       className={className}
       onClick={trackClick}
+      onAuxClick={(event) => {
+        if (event.button === 1) trackClick();
+      }}
     >
       {children}
     </a>

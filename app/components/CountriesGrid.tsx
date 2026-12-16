@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useDirectorySearchAnalytics } from "./useDirectorySearchAnalytics";
 import Link from "next/link";
 import CountrySearch from "./CountrySearch";
 import { slugify } from "@/lib/slugify";
@@ -30,6 +31,8 @@ export default function CountriesGrid({ countries }: { countries: Country[] }) {
   const filteredCountries = countries.filter((country) =>
     country.name.toLowerCase().includes(query.toLowerCase())
   );
+
+  useDirectorySearchAnalytics("country", query, filteredCountries.length);
 
   return (
         <>

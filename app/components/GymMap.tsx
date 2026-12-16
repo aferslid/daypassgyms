@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { MapContainer, Marker, TileLayer, useMapEvents } from "react-leaflet";
 import L from "leaflet";
 import Link from "next/link";
+import TrackedOutboundLink from "./TrackedOutboundLink";
 import { supabase } from "@/lib/supabase";
 import "leaflet/dist/leaflet.css";
 import { slugify } from "@/lib/slugify";
@@ -409,17 +410,17 @@ export default function GymMap() {
               View gym →
             </Link>
 
-            <a
+            <TrackedOutboundLink
+              spotId={selectedSpot.id}
+              eventType="google_maps"
               href={
                 selectedSpot.google_maps_url ||
                 `https://www.google.com/maps?q=${selectedSpot.lat},${selectedSpot.lng}`
               }
-              target="_blank"
-              rel="noopener noreferrer"
               className="rounded-[10px] border border-[#EBEBEB] px-4 py-3 text-center text-[13px] font-bold text-[#111]"
             >
               Open in Google Maps
-            </a>
+            </TrackedOutboundLink>
           </div>
         </div>
       )}

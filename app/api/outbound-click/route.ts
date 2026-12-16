@@ -6,6 +6,8 @@ const allowedEventTypes = [
   "website",
   "instagram",
   "phone",
+  "facebook",
+  "partner",
 ] as const;
 
 export async function POST(request: NextRequest) {
