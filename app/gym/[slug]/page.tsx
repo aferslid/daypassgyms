@@ -103,6 +103,7 @@ const getGymById = cache(async (gymId: number): Promise<Gym | null> => {
 });
 
 const REGION_NAMES: Record<string, Record<string, string>> = {
+  ID: { BA: "Bali" },
   US: {
     AL: "Alabama",
     AK: "Alaska",
