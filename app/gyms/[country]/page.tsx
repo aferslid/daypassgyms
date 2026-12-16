@@ -44,6 +44,7 @@ type Gym = {
 };
 
 const REGION_NAMES: Record<string, Record<string, string>> = {
+  ID: { BA: "Bali" },
   US: {
     AL: "Alabama",
     AK: "Alaska",
@@ -377,7 +378,7 @@ export default async function CountryPage({ params }: CountryPageProps) {
   const supportsRegions =
     countryCode === "US" ||
     countryCode === "CA" ||
-    countryCode === "AU";
+    countryCode === "AU" || countryCode === "ID";
 
 const regions = supportsRegions
   ? Object.entries(
@@ -620,18 +621,18 @@ const regions = supportsRegions
         >
           <div className="mb-7">
             <p className="inline-flex rounded-full bg-[#2F380B] px-3 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-[#C8F135]">
-              {countryCode === "CA" ? "Provinces" : "States"}
+              {(countryCode === "CA" || countryCode === "ID") ? "Provinces" : "States"}
             </p>
 
             <h2 className="mt-2 text-[26px] font-extrabold tracking-[-0.7px] text-[#0C0C0C]">
-              {countryCode === "CA"
+              {(countryCode === "CA" || countryCode === "ID")
                 ? `Provinces in ${countryName}`
                 : `States in ${countryName}`}
             </h2>
 
             <p className="mt-2 text-[13px] text-[#999]">
               Browse gym day passes by{" "}
-              {countryCode === "CA" ? "province" : "state"}
+              {(countryCode === "CA" || countryCode === "ID") ? "province" : "state"}
             </p>
           </div>
 
