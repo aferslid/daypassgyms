@@ -268,49 +268,24 @@ const verifiedLabel = gym.price_verified_at
     })
   : null;
 
-let title: string;
+// Keep the location in every title when available. It is more useful
+// for local search than the repetitive brand suffix on longer titles.
+const titleBase = !hasPaidPrice && weeklyLabel
+  ? `${gym.name} Week Pass: ${weeklyLabel}`
+  : isFreeTrialOnly
+    ? `${gym.name} Free Trial`
+    : priceLabel
+      ? `${gym.name} ${dayPassLabel}: ${priceLabel}`
+      : `${gym.name} ${dayPassLabel} Price`;
 
-if (!hasPaidPrice && weeklyLabel) {
-  const withPrice = `${gym.name} Week Pass: ${weeklyLabel}`;
-  title = titleLocation && `${withPrice} | ${titleLocation}`.length <= 60
-    ? `${withPrice} | ${titleLocation}` : withPrice;
-} else if (isFreeTrialOnly) {
-  const withLocation = titleLocation
-    ? `${gym.name} Free Trial | ${titleLocation}`
-    : `${gym.name} Free Trial`;
+const title = titleLocation
+  ? `${titleBase} | ${titleLocation}`
+  : titleBase;
 
-  title =
-    withLocation.length <= 50
-      ? withLocation
-      : `${gym.name} Free Trial`;
-} else if (priceLabel) {
-  const withPrice =
-    `${gym.name} ${dayPassLabel}: ${priceLabel}`;
-
-  const withLocation = titleLocation
-    ? `${withPrice} | ${titleLocation}`
-    : withPrice;
-
-  if (withLocation.length <= 50) {
-    title = withLocation;
-  } else if (withPrice.length <= 50) {
-    title = withPrice;
-  } else {
-    title = `${gym.name} Day Pass: ${priceLabel}`;
-  }
-} else {
-  const withoutPrice =
-    `${gym.name} ${dayPassLabel} Price`;
-
-  const withLocation = titleLocation
-    ? `${withoutPrice} | ${titleLocation}`
-    : withoutPrice;
-
-  title =
-    withLocation.length <= 50
-      ? withLocation
-      : withoutPrice;
-}
+// 65 characters is a soft editorial target, not a Google limit.
+// Preserve the full gym name, pass information and location even if longer.
+const brandedTitle = `${title} | DayPassGyms`;
+const documentTitle = brandedTitle.length <= 65 ? brandedTitle : title;
 
 const description = !hasPaidPrice && weeklyLabel
   ? `Gym week pass at ${gym.name}: ${weeklyLabel}${locationLabel ? ` in ${locationLabel}` : ""}. ${noDayPass(gym) ? "No day pass available." : "Day pass not confirmed."}${gym.free_trial === true ? " Free trial also listed." : ""}${verifiedLabel ? ` Price checked ${verifiedLabel}.` : ""} See visitor access and facilities.`
@@ -332,7 +307,7 @@ const description = !hasPaidPrice && weeklyLabel
     `https://www.daypassgyms.com/gym/${canonicalSlug}`;
 
   return {
-    title,
+    title: { absolute: documentTitle },
     description,
 
     openGraph: {
