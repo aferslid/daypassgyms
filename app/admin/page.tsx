@@ -1,4 +1,4 @@
-import { cookies } from "next/headers";
+import { createAdminSession } from "@/lib/adminSession";
 import { redirect } from "next/navigation";
 
 async function login(formData: FormData) {
@@ -6,20 +6,11 @@ async function login(formData: FormData) {
 
   const password = String(formData.get("password") || "");
 
-  if (password !== process.env.ADMIN_PASSWORD) {
+  if (!process.env.ADMIN_PASSWORD || password !== process.env.ADMIN_PASSWORD) {
     redirect("/admin?error=1");
   }
 
-  const cookieStore = await cookies();
-
-  cookieStore.set("admin_auth", "true", {
-    httpOnly: true,
-    secure: true,
-    sameSite: "lax",
-    path: "/",
-    maxAge: 60 * 60 * 24,
-  });
-
+  await createAdminSession();
   redirect("/admin/suggestions");
 }
 
