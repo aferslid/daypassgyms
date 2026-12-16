@@ -36,6 +36,7 @@ type RegionDefinition = {
 };
 
 const REGIONS: Record<string, Record<string, RegionDefinition>> = {
+  ID: { bali: { code: "BA", name: "Bali" } },
   US: {
     alabama: { code: "AL", name: "Alabama" },
     alaska: { code: "AK", name: "Alaska" },
