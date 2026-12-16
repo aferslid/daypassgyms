@@ -218,7 +218,7 @@ function GymDescription({ gym }: { gym: VisitGym }) {
                       rel="noopener noreferrer nofollow"
                       className="font-bold text-[#657B00] underline"
                     >
-                      View workout guide
+                      View gym details
                     </a>
                   ) : /^(Opening hours|Notes|Access|Payment|Facilities|Requirements|Important|Day pass):$/i.test(part) ? (
                     <strong key={index} className="font-bold text-[#222]">
