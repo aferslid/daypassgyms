@@ -23,6 +23,13 @@ export default function AdminNav() {
       >
         Clicks
       </Link>
+
+      <Link
+        href="/admin/traffic"
+        className="rounded-lg border bg-white px-4 py-2 text-sm font-bold hover:bg-[#F2F2F0]"
+      >
+        Profile traffic
+      </Link>
     </nav>
   );
 }

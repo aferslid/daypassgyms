@@ -95,6 +95,7 @@ export default async function AdminClicksPage() {
             <p className="mt-2 text-sm text-[#777]">
               Track outbound actions from DayPassGyms. These are not site visits or confirmed bookings.
             </p>
+            <a href="/admin/traffic" className="mt-2 inline-block text-sm font-bold text-[#657B00] underline">View gym profile traffic and matched outbound clicks →</a>
           </div>
 
           <AdminNav />

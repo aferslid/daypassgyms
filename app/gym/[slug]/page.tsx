@@ -24,6 +24,7 @@ import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import { getChainForGym } from "@/lib/chains";
 import { GymPageContent } from "../../components/GymPanels";
+import GymProfileView from "@/app/components/GymProfileView";
 import { Ticket, MapPin } from "lucide-react";
 import { weekPrice, dayPrice, formatPassAmount, noDayPass } from "@/lib/visitorPass";
 
@@ -766,6 +767,7 @@ if (typedGym.country && typedGym.city) {
 
   return (
     <>
+    <GymProfileView spotId={typedGym.id} />
     <script
       type="application/ld+json"
       dangerouslySetInnerHTML={{
