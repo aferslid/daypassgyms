@@ -1,6 +1,5 @@
-import { createClient } from "@supabase/supabase-js";
+import "server-only";
 
-export const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-);
+// All directory queries run in Server Components, metadata routes or handlers.
+// Never make a privileged Supabase client available to the browser.
+export { supabaseAdmin as supabase } from "./supabaseAdmin";
