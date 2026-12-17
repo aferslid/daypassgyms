@@ -45,7 +45,28 @@ async function getToken(c: Credentials): Promise<string> {
 async function post<T>(url: string, body: object, creds: Credentials): Promise<T> {
   const token = await getToken(creds);
   const response = await fetch(url, { method: "POST", headers: { "Authorization": "Bearer " + token, "Content-Type": "application/json" }, body: JSON.stringify(body), cache: "no-store", signal: AbortSignal.timeout(10_000) });
-  if (!response.ok) throw new Error("Google API request failed (HTTP " + response.status + "). Check permissions and API activation.");
+  if (!response.ok) {
+    // Classify Google's response without exposing raw messages, tokens or property data.
+    type ApiError = { error?: { status?: string; message?: string; errors?: { reason?: string }[]; details?: { reason?: string }[] } };
+    const payload = await response.json().catch(() => null) as ApiError | null;
+    const error = payload?.error;
+    const reasons = [error?.status, ...(Array.isArray(error?.errors) ? error.errors.map(item => item?.reason) : []), ...(Array.isArray(error?.details) ? error.details.map(item => item?.reason) : [])];
+    let detail = "Check permissions and API activation.";
+    if (reasons.some(reason => reason === "SERVICE_DISABLED" || reason === "accessNotConfigured")) {
+      detail = "The Google API is disabled or not configured in the service account's Cloud project.";
+    } else if (reasons.some(reason => reason === "ACCESS_TOKEN_SCOPE_INSUFFICIENT" || reason === "insufficientPermissions")) {
+      detail = "The access token is missing the required permission scope.";
+    } else if (reasons.includes("accountUnverified")) {
+      detail = "Google reports that the requesting account has not been verified.";
+    } else if (reasons.includes("accountDisabled")) {
+      detail = "Google reports that the requesting account is disabled.";
+    } else if (response.status === 403 && /sufficient permission for (site|property)|does not have access to (the )?(site|property)/i.test(error?.message ?? "")) {
+      detail = "The service account does not yet have access to the configured property. Check its permissions and allow time for propagation.";
+    } else if (response.status === 403 && reasons.some(reason => reason === "forbidden" || reason === "PERMISSION_DENIED")) {
+      detail = "Google denied access. Verify the service account's permissions on the configured property.";
+    }
+    throw new Error("Google API request failed (HTTP " + response.status + "). " + detail);
+  }
   return await response.json() as T;
 }
 function metric(row: MetricRow | undefined, i: number) {
