@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { supabase } from "../../../lib/supabase";
 import { useRouter } from "next/navigation";
 import AdminNav from "@/app/components/AdminNav";
 
@@ -47,194 +46,68 @@ export default function AdminReportsPage() {
   const [improvements, setImprovements] = useState<any[]>([]);
   const [loadingImprovements, setLoadingImprovements] = useState(false);
 
-  const fetchImprovements = async () => {
+  const reloadAll = async () => {
+    setLoadingImprovements(true);
     try {
-        setLoadingImprovements(true);
-
-        const { data, error } = await supabase
-        .from("spot_improvements")
-        .select(`
-            id,
-            spot_id,
-            user_id,
-            comment,
-            photo_url,
-            created_at,
-            spots (
-            id,
-            name,
-            type,
-            lat,
-            lng
-            )
-        `)
-        .order("created_at", { ascending: false });
-
-        if (error) {
-        console.error("Error fetching improvements:", error);
+      const response = await fetch("/api/admin/reports", { cache: "no-store" });
+      if (response.status === 401) {
+        setAuthorized(false);
         return;
-        }
+      }
+      if (!response.ok) throw new Error("Could not load reports.");
+      const result = await response.json();
+      setAuthorized(true);
+      setReports((result.reports as SpotReport[]) || []);
+      setImprovements(result.improvements || []);
 
-        setImprovements(data || []);
+      const nextSpotsMap: Record<number, Spot> = {};
+      ((result.spots as Spot[]) || []).forEach((spot) => {
+        nextSpotsMap[spot.id] = spot;
+      });
+      setSpotsMap(nextSpotsMap);
+
+      const nextProfilesMap: Record<string, string> = {};
+      ((result.profiles as Profile[]) || []).forEach((profile) => {
+        nextProfilesMap[profile.id] = profile.username || "Unnamed user";
+      });
+      setProfilesMap(nextProfilesMap);
     } catch (error) {
-        console.error("Unexpected error fetching improvements:", error);
+      console.error("Admin reports error:", error);
+      alert("Could not load reports.");
     } finally {
-        setLoadingImprovements(false);
+      setLoading(false);
+      setLoadingImprovements(false);
     }
   };
 
   useEffect(() => {
-    const init = async () => {
-      try {
-        const response = await fetch("/api/admin/check", {
-          cache: "no-store",
-        });
-
-        const result = await response.json();
-
-        if (!result.authorized) {
-          setAuthorized(false);
-          setLoading(false);
-          return;
-        }
-
-        setAuthorized(true);
-
-        await loadReports();
-        await fetchImprovements();
-      } catch (error) {
-        console.error("Admin auth check failed:", error);
-        setAuthorized(false);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    init();
+    void reloadAll();
   }, []);
 
-  const loadReports = async () => {
-    const { data: reportsData, error: reportsError } = await supabase
-      .from("spot_reports")
-      .select("*")
-      .order("created_at", { ascending: false });
-
-    if (reportsError) {
-      console.error("Error loading reports:", reportsError);
-      alert("Could not load reports.");
-      return;
-    }
-
-    const reportRows = (reportsData as SpotReport[]) || [];
-    setReports(reportRows);
-
-    const uniqueSpotIds = [...new Set(reportRows.map((r) => r.spot_id))];
-    const uniqueUserIds = [...new Set(reportRows.map((r) => r.user_id))];
-
-    if (uniqueSpotIds.length > 0) {
-      const { data: spotsData, error: spotsError } = await supabase
-        .from("spots")
-        .select("id, name, type, lat, lng, description, source, user_id, community_owned")
-        .in("id", uniqueSpotIds);
-
-      if (spotsError) {
-        console.error("Error loading related spots:", spotsError);
-      } else {
-        const nextSpotsMap: Record<number, Spot> = {};
-        ((spotsData as Spot[]) || []).forEach((spot) => {
-          nextSpotsMap[spot.id] = spot;
-        });
-        setSpotsMap(nextSpotsMap);
+  const runAction = async (action: string, id: number) => {
+    try {
+      const response = await fetch("/api/admin/reports", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action, id }),
+      });
+      if (response.status === 401) setAuthorized(false);
+      if (!response.ok) {
+        const result = await response.json().catch(() => ({}));
+        throw new Error(result.error || "Could not complete admin operation.");
       }
-    } else {
-      setSpotsMap({});
+      return true;
+    } catch (error) {
+      alert(error instanceof Error ? error.message : "Could not complete admin operation.");
+      return false;
     }
-
-    if (uniqueUserIds.length > 0) {
-      const { data: profilesData, error: profilesError } = await supabase
-        .from("profiles")
-        .select("id, username")
-        .in("id", uniqueUserIds);
-
-      if (profilesError) {
-        console.error("Error loading related profiles:", profilesError);
-      } else {
-        const nextProfilesMap: Record<string, string> = {};
-        ((profilesData as Profile[]) || []).forEach((profile) => {
-          nextProfilesMap[profile.id] = profile.username || "Unnamed user";
-        });
-        setProfilesMap(nextProfilesMap);
-      }
-    } else {
-      setProfilesMap({});
-    }
-  };
-
-  const reloadAll = async () => {
-    await loadReports();
-    await fetchImprovements();
   };
 
   const handleAcceptImprovement = async (item: any) => {
-    const { spot_id, comment, photo_url, id } = item;
-
-    // 1. Récupérer le spot actuel
-    const { data: spot, error: spotError } = await supabase
-        .from("spots")
-        .select("*")
-        .eq("id", spot_id)
-        .single();
-
-    if (spotError || !spot) {
-        alert("Could not find spot");
-        return;
-    }
-
-    // 2. Construire update
-    const updatedData: any = {};
-
-    if (photo_url) {
-        updatedData.photo_url = photo_url;
-    }
-
-    if (comment) {
-        updatedData.description = spot.description
-        ? spot.description + "\n\n" + comment
-        : comment;
-    }
-
-    // 👉 rendre community
-    updatedData.community_owned = true;
-
-    // 3. Update du spot
-    const { error: updateError } = await supabase
-        .from("spots")
-        .update(updatedData)
-        .eq("id", spot_id);
-
-    if (updateError) {
-    console.error("Error updating spot:", updateError);
-    alert(updateError.message);
-    return;
-    }
-
-    // 4. Supprimer l'amélioration
-    const { error: deleteError } = await supabase
-    .from("spot_improvements")
-    .delete()
-    .eq("id", id);
-
-    if (deleteError) {
-    console.error("Error deleting improvement:", deleteError);
-    alert(deleteError.message);
-    return;
-    }
-
-    // 5. Refresh
+    if (!(await runAction("accept-improvement", item.id))) return;
     await reloadAll();
-    alert(`Improvement accepted ✅ for spot ${spot_id}`);
-
-};
+    alert(`Improvement accepted for spot ${item.spot_id}`);
+  };
 
   const groupedReports = useMemo(() => {
     return reports.map((report) => ({
@@ -246,42 +119,18 @@ export default function AdminReportsPage() {
 
   const handleIgnoreReport = async (reportId: number) => {
     setIgnoringReportId(reportId);
-
-    const { error } = await supabase
-      .from("spot_reports")
-      .delete()
-      .eq("id", reportId);
-
-    if (error) {
-      console.error("Error ignoring report:", error);
-      alert("Could not ignore report.");
-      setIgnoringReportId(null);
-      return;
+    if (await runAction("ignore-report", reportId)) {
+      setReports((prev) => prev.filter((r) => r.id !== reportId));
     }
-
-    setReports((prev) => prev.filter((r) => r.id !== reportId));
     setIgnoringReportId(null);
   };
 
   const handleDeleteSpot = async (spotId: number) => {
-    const confirmed = window.confirm(
-      "Delete this spot? This cannot be undone."
-    );
-
-    if (!confirmed) return;
-
+    if (!window.confirm("Delete this spot? This cannot be undone.")) return;
     setDeletingSpotId(spotId);
-
-    const { error } = await supabase.from("spots").delete().eq("id", spotId);
-
-    if (error) {
-      console.error("Error deleting spot:", error);
-      alert("Could not delete spot.");
-      setDeletingSpotId(null);
-      return;
+    if (await runAction("delete-spot", spotId)) {
+      await reloadAll();
     }
-
-    setReports((prev) => prev.filter((r) => r.spot_id !== spotId));
     setDeletingSpotId(null);
   };
 
@@ -406,16 +255,7 @@ export default function AdminReportsPage() {
 
                     <button
                         onClick={async () => {
-                        const { error } = await supabase
-                            .from("spot_improvements")
-                            .delete()
-                            .eq("id", item.id);
-
-                        if (error) {
-                            console.error("Reject improvement error:", error);
-                            alert(`Reject error: ${error.message}`);
-                            return;
-                        }
+                        if (!(await runAction("reject-improvement", item.id))) return;
 
                         alert(`Improvement rejected for spot ${item.spot_id}`);
                         await reloadAll();
@@ -510,14 +350,14 @@ export default function AdminReportsPage() {
                 )}
 
                 <div className="flex flex-col sm:flex-row gap-2">
-                  <button
-                onClick={() =>
-                    router.push(`/?lat=${spot.lat}&lng=${spot.lng}&spotId=${spot.id}`)
-                }
-                className="bg-white text-black border border-gray-300 px-4 py-2 rounded-xl"
-                >
-                View spot on map
-                </button>
+                  {spot && (
+                    <button
+                      onClick={() => router.push(`/?lat=${spot.lat}&lng=${spot.lng}&spotId=${spot.id}`)}
+                      className="bg-white text-black border border-gray-300 px-4 py-2 rounded-xl"
+                    >
+                      View spot on map
+                    </button>
+                  )}
 
                   <button
                     onClick={() => handleIgnoreReport(report.id)}

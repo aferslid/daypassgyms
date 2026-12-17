@@ -5,7 +5,6 @@ import { MapContainer, Marker, TileLayer, useMapEvents } from "react-leaflet";
 import L from "leaflet";
 import Link from "next/link";
 import TrackedOutboundLink from "./TrackedOutboundLink";
-import { supabase } from "@/lib/supabase";
 import "leaflet/dist/leaflet.css";
 import { slugify } from "@/lib/slugify";
 import {
@@ -125,59 +124,60 @@ export default function GymMap() {
   const [userPosition, setUserPosition] = useState<{ lat: number; lng: number } | null>(null);
 
   useEffect(() => {
+    if (!bounds) return;
+    const controller = new AbortController();
+
     const fetchMarkers = async () => {
-      if (!bounds) return;
-
       setIsLoading(true);
+      try {
+        const params = new URLSearchParams({
+          south: String(bounds.south),
+          west: String(bounds.west),
+          north: String(bounds.north),
+          east: String(bounds.east),
+          zoom: String(zoomLevel),
+        });
+        const response = await fetch(`/api/map-markers?${params}`, {
+          signal: controller.signal,
+        });
+        if (!response.ok) throw new Error("Could not load map markers");
+        const { markers: result } = await response.json();
+        if (controller.signal.aborted) return;
+        const nextMarkers = (result || []) as MapMarker[];
+        setMarkers(nextMarkers);
 
-      const { data, error } = await supabase.rpc("get_map_markers_v2", {
-        min_lat: bounds.south,
-        min_lng: bounds.west,
-        max_lat: bounds.north,
-        max_lng: bounds.east,
-        zoom_level: zoomLevel,
-        spot_type: null,
-      });
+        const realSpots = nextMarkers
+          .filter((m) => m.kind === "spot" && m.id !== null)
+          .map((m) => ({
+            id: m.id as number,
+            name: m.name || "",
+            type: m.type,
+            lat: m.lat,
+            lng: m.lng,
+            description: null,
+            photo_url: m.photo_url,
+            day_pass_price: m.day_pass_price,
+            day_pass_note: m.day_pass_note,
+            currency: m.currency,
+            shower: m.shower,
+            google_maps_url: m.google_maps_url,
+            week_pass_price: m.week_pass_price,
+            free_trial: m.free_trial,
+          }));
 
-      if (error) {
-        console.error(error);
-        setIsLoading(false);
-        return;
+        setSpots(realSpots);
+      } catch (error) {
+        if (!controller.signal.aborted) console.error("Map marker request failed", error);
+      } finally {
+        if (!controller.signal.aborted) setIsLoading(false);
       }
-
-      const nextMarkers = (data || []) as MapMarker[];
-      setMarkers(nextMarkers);
-
-      const realSpots = nextMarkers
-        .filter((m) => m.kind === "spot" && m.id !== null)
-        .map((m) => ({
-          id: m.id as number,
-          name: m.name || "",
-          type: m.type,
-          lat: m.lat,
-          lng: m.lng,
-          description: m.description,
-          photo_url: m.photo_url,
-          day_pass_price: m.day_pass_price,
-          day_pass_note: m.day_pass_note,
-          currency: m.currency,
-          shower: m.shower,
-          locker: m.locker,
-          wifi: m.wifi,
-          pool: m.pool,
-          google_maps_url: m.google_maps_url,
-          created_at: m.created_at,
-          country: m.country,
-          week_pass_price: m.week_pass_price,
-          free_trial: m.free_trial,
-        }));
-
-      setSpots(realSpots);
-      setIsLoading(false);
     };
 
     const timeout = setTimeout(fetchMarkers, 250);
-    return () => clearTimeout(timeout);
+    return () => {
+      clearTimeout(timeout);
+      controller.abort();
+    };
   }, [bounds, zoomLevel]);
 
   const recenterOnUser = () => {
