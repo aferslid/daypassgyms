@@ -39,6 +39,8 @@ export default function TrackedOutboundLink({
   children,
 }: TrackedOutboundLinkProps) {
   function trackClick() {
+    // Match profile views: never record preview deployment activity.
+    if (!["www.daypassgyms.com", "daypassgyms.com"].includes(window.location.hostname)) return;
     const visitorId = getVisitorId();
 
     fetch("/api/outbound-click", {
