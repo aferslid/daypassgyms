@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { useDirectorySearchAnalytics } from "./useDirectorySearchAnalytics";
 import Link from "next/link";
+import { MapPin } from "lucide-react";
 import CitySearch from "./CitySearch";
 import { slugify } from "@/lib/slugify";
 import { resolveCitySlug, formatCityPageName } from "@/lib/cityAliases";
@@ -81,7 +82,7 @@ export default function CitiesGrid({
       </div>
 
       <div
-        className="grid gap-3"
+        className="grid gap-3.5"
         style={{
           gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 210px), 1fr))",
         }}
@@ -90,24 +91,40 @@ export default function CitiesGrid({
           <Link
             key={city}
             href={`/gyms/${countrySlug}/${slug}`}
-            className="group flex min-h-[82px] items-center justify-between gap-3 rounded-[14px] border border-[#D6D8D0] bg-white px-4 py-3.5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition hover:border-[#536500] hover:shadow-[0_3px_10px_rgba(0,0,0,0.07)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#536500]"
+            aria-label={`${name}, ${count} ${count === 1 ? "gym" : "gyms"}`}
+            className="group relative flex min-h-[112px] flex-col justify-between gap-3 overflow-hidden rounded-[18px] border border-[#DADDD2] bg-white p-3.5 shadow-[0_2px_5px_rgba(18,25,12,0.04)] transition-[border-color,background-color,box-shadow,transform] duration-200 hover:border-[#93AB39] hover:bg-[#FCFDF7] hover:shadow-[0_5px_16px_rgba(28,38,10,0.09)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#536500] motion-safe:hover:-translate-y-0.5"
           >
-            <div className="min-w-0 flex-1">
-              <div className="break-words text-[14px] font-bold leading-snug text-[#111]">
-                {name}
-              </div>
+            <div className="flex items-center justify-between gap-2">
+              <span
+                aria-hidden="true"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-[#ECF5CE] text-[#3D5110] transition-colors group-hover:bg-[#C8F135] group-hover:text-[#111]"
+              >
+                <MapPin size={17} strokeWidth={2.2} />
+              </span>
 
-              <span className="mt-2 inline-flex rounded-full bg-[#EFF1E8] px-2.5 py-0.5 text-xs font-semibold text-[#41483A]">
-                {count} {count === 1 ? "gym" : "gyms"}
+              <span className="whitespace-nowrap text-xs font-medium text-[#55594F]">
+                <strong className="font-bold text-[#22271C] tabular-nums">
+                  {count}
+                </strong>{" "}
+                {count === 1 ? "gym" : "gyms"}
               </span>
             </div>
 
-            <span
-              aria-hidden="true"
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#F0F1EC] text-lg font-bold text-[#3D4630] transition group-hover:translate-x-0.5 group-hover:bg-[#C8F135] group-hover:text-[#111]"
-            >
-              →
-            </span>
+            <div className="flex items-end justify-between gap-2">
+              <div
+                className="min-w-0 flex-1 break-words text-[17px] font-bold leading-[1.2] tracking-[-0.4px] text-[#10140D]"
+                style={{ fontFamily: "'Space Grotesk', sans-serif" }}
+              >
+                {name}
+              </div>
+
+              <span
+                aria-hidden="true"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#20261B] text-lg font-medium text-white transition-colors group-hover:bg-[#C8F135] group-hover:text-[#111]"
+              >
+                →
+              </span>
+            </div>
           </Link>
         ))}
       </div>
