@@ -198,10 +198,33 @@ function formatShower(gym: Gym) {
   return "Shower unknown";
 }
 
-const CITY_METADATA_TESTS: Record<
-  string,
-  { title: string; description: string }
-> = {};
+// Targeted CTR experiment for pages with substantial Search Console visibility.
+const CITY_CTR_TESTS = new Set([
+  "KR:seoul",
+  "TH:bangkok",
+  "BR:sao-paulo",
+  "CR:san-jose",
+]);
+
+// Short, visible local-language guidance; the directory remains in English.
+const CITY_LOCAL_GUIDANCE: Record<string, { lang: string; text: string }> = {
+  "KR:seoul": {
+    lang: "ko",
+    text: "서울에서 헬스장 일일권을 찾고 계신가요? 위 목록에서 헬스장별 일일 이용 요금과 시설을 비교하고 방문 전 이용 조건을 확인하세요.",
+  },
+  "TH:bangkok": {
+    lang: "th",
+    text: "กำลังมองหาฟิตเนสรายวันในกรุงเทพฯ ใช่ไหม? เปรียบเทียบค่าเข้าใช้บริการรายวันและสิ่งอำนวยความสะดวกในรายการด้านบน และตรวจสอบเงื่อนไขก่อนเข้าใช้บริการ",
+  },
+  "BR:sao-paulo": {
+    lang: "pt-BR",
+    text: "Procura uma diária de academia em São Paulo? Compare os preços de acesso avulso e as instalações na lista acima. Confira as condições de entrada antes de treinar.",
+  },
+  "CR:san-jose": {
+    lang: "es",
+    text: "¿Buscas un pase diario de gimnasio en San José? Compara el precio de la entrada por día y las instalaciones de cada gimnasio. Consulta las condiciones de acceso antes de entrenar.",
+  },
+};
 
 function getCityPriceRanges(gyms: Gym[]) {
   const pricesByCurrency = new Map<string, number[]>();
@@ -241,7 +264,8 @@ function getCityPriceRanges(gyms: Gym[]) {
 function getCityMetadataCopy(
   cityName: string,
   countryName: string,
-  gyms: Gym[]
+  gyms: Gym[],
+  usePriceTitle = false
 ) {
   const count = gyms.length;
 
@@ -263,8 +287,17 @@ function getCityMetadataCopy(
     maximumFractionDigits: 3,
   });
 
+  const priceRange = ranges.length === 1 && knownRanges.length === 1
+    ? knownRanges[0]
+    : null;
+  const priceTitle = priceRange
+    ? `${cityName} Gym Day Passes from ${formatter.format(priceRange.min)} ${priceRange.currency}`
+    : null;
+  // Retain the proven directory title elsewhere, and when a price is unknown.
   const title =
-    `${cityName} Gym Day Passes – ${count} ${count === 1 ? "Gym" : "Gyms"}`;
+    usePriceTitle && priceTitle && `${priceTitle} | DayPassGyms`.length <= 65
+      ? priceTitle
+      : `${cityName} Gym Day Passes – ${count} ${count === 1 ? "Gym" : "Gyms"}`;
 
   const intro =
     count === 1
@@ -323,28 +356,18 @@ export async function generateMetadata({ params }: CityPageProps) {
 
   const cityName = formatCityPageName(resolvedCountry.code, canonicalCitySlug);
 
-  const metadataTest =
-    CITY_METADATA_TESTS[
-      `${resolvedCountry.code}:${canonicalCitySlug}`
-    ];
+  const metadataGyms =
+    city.toLowerCase() === canonicalCitySlug &&
+    country.toLowerCase() === resolvedCountry.canonicalSlug
+      ? await fetchCityGyms(resolvedCountry.code, canonicalCitySlug)
+      : [];
 
-   const metadataGyms =
-      !metadataTest &&
-      city.toLowerCase() === canonicalCitySlug &&
-      country.toLowerCase() === resolvedCountry.canonicalSlug
-        ? await fetchCityGyms(
-            resolvedCountry.code,
-            canonicalCitySlug
-          )
-        : [];
-
-    const { title, description } =
-      metadataTest ??
-      getCityMetadataCopy(
-        cityName,
-        countryName,
-        metadataGyms
-      );
+  const { title, description } = getCityMetadataCopy(
+    cityName,
+    countryName,
+    metadataGyms,
+    CITY_CTR_TESTS.has(`${resolvedCountry.code}:${canonicalCitySlug}`)
+  );
 
     const socialTitle = `${title} | DayPassGyms`;
   const canonicalUrl =
@@ -508,6 +531,7 @@ export default async function CityPage({ params }: CityPageProps) {
   const countryName = resolvedCountry.name;
 
   const cityName = formatCityPageName(countryCode, city);
+  const localGuidance = CITY_LOCAL_GUIDANCE[`${countryCode}:${canonicalCitySlug}`];
 
   const [gyms, countryCities] = await Promise.all([
     fetchCityGyms(countryCode, city),
@@ -943,6 +967,12 @@ const relatedCities = Array.from(
                                       facilities and visitor access information above before choosing
                                       where to work out.
                                     </p>
+
+                                    {localGuidance && (
+                                      <p lang={localGuidance.lang}>
+                                        {localGuidance.text}
+                                      </p>
+                                    )}
                                   </div>
 
                                   <div className="mt-7 flex flex-wrap gap-x-6 gap-y-3">

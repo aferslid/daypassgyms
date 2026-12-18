@@ -290,6 +290,11 @@ export const CITY_SLUG_ALIASES: Record<string, Record<string, string>> = {
     "sandnessj-en": "sandnessjoen",
   },
 
+  CR: {
+    // Legacy slug from San José before accent-aware slugification.
+    "san-jos": "san-jose",
+  },
+
   CO: {
     bogot: "bogota",
     "medell-n": "medellin",
@@ -518,7 +523,15 @@ export function formatCityPageName(
   fallback?: string
 ) {
   const slug = resolveCitySlug(countryCode, citySlug);
-  const primaryStates = PRIMARY_CITY_STATES[countryCode.toUpperCase()] || {};
+  const country = countryCode.toUpperCase();
+  const primaryStates = PRIMARY_CITY_STATES[country] || {};
+  const localNames: Record<string, string> = {
+    "CR:san-jose": "San José",
+    "BR:sao-paulo": "São Paulo",
+  };
+  if (localNames[`${country}:${slug}`]) {
+    return localNames[`${country}:${slug}`];
+  }
   const format = (value: string) =>
     value.split("-").map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(" ");
   if (primaryStates[slug]) return `${format(slug)}, ${primaryStates[slug]}`;

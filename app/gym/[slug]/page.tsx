@@ -270,12 +270,22 @@ const verifiedLabel = gym.price_verified_at
 
 // Keep the location in every title when available. It is more useful
 // for local search than the repetitive brand suffix on longer titles.
+// CTR test: shorter, recognizable names for the high-impression listings only.
+const ctrTestNames: Record<number, string> = {
+  157370: "24/7 Fitness",
+  159667: "Smart Fit Escazú",
+  161099: "Obsidian Gym Bali",
+  159552: "Absolute Recomp Las Colinas",
+  158453: "Athletic Fitness Diamond Mall",
+};
+const ctrTestName = ctrTestNames[gym.id];
+
 const titleBase = !hasPaidPrice && weeklyLabel
   ? `${gym.name} Week Pass: ${weeklyLabel}`
   : isFreeTrialOnly
     ? `${gym.name} Free Trial`
     : priceLabel
-      ? `${gym.name} ${dayPassLabel}: ${priceLabel}`
+      ? `${ctrTestName || gym.name} ${ctrTestName ? "Day Pass" : dayPassLabel}: ${priceLabel}`
       : `${gym.name} ${dayPassLabel} Price`;
 
 const title = titleLocation
@@ -287,7 +297,7 @@ const title = titleLocation
 const brandedTitle = `${title} | DayPassGyms`;
 const documentTitle = brandedTitle.length <= 65 ? brandedTitle : title;
 
-const description = !hasPaidPrice && weeklyLabel
+const defaultDescription = !hasPaidPrice && weeklyLabel
   ? `Gym week pass at ${gym.name}: ${weeklyLabel}${locationLabel ? ` in ${locationLabel}` : ""}. ${noDayPass(gym) ? "No day pass available." : "Day pass not confirmed."}${gym.free_trial === true ? " Free trial also listed." : ""}${verifiedLabel ? ` Price checked ${verifiedLabel}.` : ""} See visitor access and facilities.`
   : isFreeTrialOnly
   ? `Free trial available at ${gym.name}${
@@ -301,6 +311,24 @@ const description = !hasPaidPrice && weeklyLabel
         locationLabel ? ` in ${locationLabel}` : ""
       }.${verifiedLabel ? ` Access checked ${verifiedLabel}.` : ""} See facilities, showers, lockers and visitor access.`;
     
+  // Describe confirmed visitor benefits instead of generic promises.
+  // Read all amounts and facility flags from the current gym record.
+  const confirmedFacilities = [
+    gym.shower === true ? "showers" : "",
+    gym.locker === true ? "lockers" : "",
+    gym.wifi === true ? "Wi-Fi" : "",
+    gym.pool === true ? "pool" : "",
+  ].filter(Boolean);
+  const description = ctrTestName && priceLabel
+    ? [
+        `${ctrTestName}${locationLabel ? ` in ${locationLabel}` : ""}: day pass ${priceLabel}.`,
+        gym.id === 159667 && /\b(iva|tax)\b/i.test(gym.description || "") ? "Tax applies." : "",
+        weeklyLabel ? `Week pass: ${weeklyLabel}.` : "",
+        confirmedFacilities.length ? `Available: ${confirmedFacilities.join(", ")}.` : "",
+        "Check visitor access before training.",
+      ].filter(Boolean).join(" ")
+    : defaultDescription;
+
   const canonicalSlug = `${slugify(gym.name)}-${gym.id}`;
 
   const canonicalUrl =
