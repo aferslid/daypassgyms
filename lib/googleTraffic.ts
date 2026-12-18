@@ -69,6 +69,42 @@ async function post<T>(url: string, body: object, creds: Credentials): Promise<T
   }
   return await response.json() as T;
 }
+// Only used after a Search Console 403. This diagnostic is read-only and
+// runs in the authenticated admin dashboard; it never exposes tokens or keys.
+async function diagnoseSearchConsoleAccess(site: string, c: Credentials): Promise<string> {
+  const account = /^[a-z0-9._-]+@[a-z0-9.-]+\.gserviceaccount\.com$/i.test(c.client_email)
+    ? c.client_email : "unrecognized service account";
+  let result: string;
+  try {
+    const token = await getToken(c);
+    const response = await fetch("https://www.googleapis.com/webmasters/v3/sites", {
+      headers: { Authorization: "Bearer " + token }, cache: "no-store",
+      signal: AbortSignal.timeout(5_000)
+    });
+    if (!response.ok) {
+      const payload = await response.json().catch(() => null) as { error?: { status?: string; errors?: { reason?: string }[]; details?: { reason?: string }[] } } | null;
+      const reasons = [payload?.error?.status, ...(Array.isArray(payload?.error?.errors) ? payload.error.errors.map(item => item?.reason) : []), ...(Array.isArray(payload?.error?.details) ? payload.error.details.map(item => item?.reason) : [])];
+      const knownReasons = ["SERVICE_DISABLED", "accessNotConfigured", "ACCESS_TOKEN_SCOPE_INSUFFICIENT", "insufficientPermissions", "PERMISSION_DENIED", "forbidden", "accountUnverified", "accountDisabled"];
+      const codes = reasons.filter((reason): reason is string => typeof reason === "string" && knownReasons.includes(reason));
+      result = "Sites.list also failed (HTTP " + response.status + (codes.length ? "; " + [...new Set(codes)].join(", ") : "") + ").";
+    } else {
+      const payload = await response.json() as { siteEntry?: { siteUrl?: string; permissionLevel?: string }[] };
+      const entries = Array.isArray(payload.siteEntry) ? payload.siteEntry : [];
+      const match = entries.find(entry => entry.siteUrl === site);
+      if (match) {
+        const roles = ["siteOwner", "siteFullUser", "siteRestrictedUser", "siteUnverifiedUser"];
+        result = "Sites.list found the configured property with permission: " + (roles.includes(match.permissionLevel ?? "") ? match.permissionLevel : "unknown") + ".";
+      } else {
+        const domain = site.startsWith("sc-domain:") ? site.slice("sc-domain:".length) : "";
+        const prefix = domain && entries.some(entry => entry.permissionLevel !== "siteUnverifiedUser" && ["https://" + domain + "/", "https://www." + domain + "/"].includes(entry.siteUrl ?? ""));
+        result = "Sites.list succeeded, but the configured property is not listed for this account." + (prefix ? " A matching URL-prefix property is accessible instead." : "");
+      }
+    }
+  } catch {
+    result = "Sites.list diagnostic could not be completed.";
+  }
+  return result + " Service account: " + account + ".";
+}
 function metric(row: MetricRow | undefined, i: number) {
   const value = Number(row?.metricValues?.[i]?.value ?? 0);
   return Number.isFinite(value) ? value : 0;
@@ -106,12 +142,20 @@ async function historicalReports(days: number) {
     }),
     safely(Boolean(site), async c => {
       const url = "https://www.googleapis.com/webmasters/v3/sites/" + encodeURIComponent(site!) + "/searchAnalytics/query";
-      const [total, queries, pages] = await Promise.all([
-        post<SearchReport>(url, { ...gscRange, rowLimit: 1 }, c),
-        post<SearchReport>(url, { ...gscRange, dimensions: ["query"], rowLimit: 15 }, c),
-        post<SearchReport>(url, { ...gscRange, dimensions: ["page"], rowLimit: 15 }, c)
-      ]);
-      return { startDate: gscRange.startDate, endDate: gscRange.endDate, total: total.rows?.[0] ?? { clicks: 0, impressions: 0, ctr: 0, position: 0 }, queries: queries.rows ?? [], pages: pages.rows ?? [] };
+      try {
+        const [total, queries, pages] = await Promise.all([
+          post<SearchReport>(url, { ...gscRange, rowLimit: 1 }, c),
+          post<SearchReport>(url, { ...gscRange, dimensions: ["query"], rowLimit: 15 }, c),
+          post<SearchReport>(url, { ...gscRange, dimensions: ["page"], rowLimit: 15 }, c)
+        ]);
+        return { startDate: gscRange.startDate, endDate: gscRange.endDate, total: total.rows?.[0] ?? { clicks: 0, impressions: 0, ctr: 0, position: 0 }, queries: queries.rows ?? [], pages: pages.rows ?? [] };
+      } catch (error) {
+        if (error instanceof Error && error.message.startsWith("Google API request failed (HTTP 403)")) {
+          const diagnosis = await diagnoseSearchConsoleAccess(site!, c);
+          throw new Error(error.message + " " + diagnosis);
+        }
+        throw error;
+      }
     })
   ]);
   return { ga, gsc };
