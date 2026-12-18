@@ -82,7 +82,7 @@ export default function CitiesGrid({
       </div>
 
       <div
-        className="grid gap-3.5"
+        className="grid gap-2.5"
         style={{
           gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 210px), 1fr))",
         }}
@@ -92,17 +92,24 @@ export default function CitiesGrid({
             key={city}
             href={`/gyms/${countrySlug}/${slug}`}
             aria-label={`${name}, ${count} ${count === 1 ? "gym" : "gyms"}`}
-            className="group relative flex min-h-[112px] flex-col justify-between gap-3 overflow-hidden rounded-[18px] border border-[#DADDD2] bg-white p-3.5 shadow-[0_2px_5px_rgba(18,25,12,0.04)] transition-[border-color,background-color,box-shadow,transform] duration-200 hover:border-[#93AB39] hover:bg-[#FCFDF7] hover:shadow-[0_5px_16px_rgba(28,38,10,0.09)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#536500] motion-safe:hover:-translate-y-0.5"
+            className="group relative flex min-h-[74px] items-center gap-2.5 rounded-[14px] border border-[#DADDD2] bg-white px-3 py-2.5 shadow-[0_2px_5px_rgba(18,25,12,0.04)] transition-[border-color,background-color,box-shadow,transform] duration-200 hover:border-[#93AB39] hover:bg-[#FCFDF7] hover:shadow-[0_5px_16px_rgba(28,38,10,0.09)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#536500] motion-safe:hover:-translate-y-0.5"
           >
-            <div className="flex items-center justify-between gap-2">
-              <span
-                aria-hidden="true"
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-[#ECF5CE] text-[#3D5110] transition-colors group-hover:bg-[#C8F135] group-hover:text-[#111]"
-              >
-                <MapPin size={17} strokeWidth={2.2} />
-              </span>
+            <span
+              aria-hidden="true"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[9px] bg-[#ECF5CE] text-[#3D5110] transition-colors group-hover:bg-[#C8F135] group-hover:text-[#111]"
+            >
+              <MapPin size={17} strokeWidth={2.2} />
+            </span>
 
-              <span className="whitespace-nowrap text-xs font-medium text-[#55594F]">
+            <div className="min-w-0 flex-1">
+              <div
+                className="break-words text-[15px] font-bold leading-tight tracking-[-0.3px] text-[#10140D]"
+                style={{ fontFamily: "'Space Grotesk', sans-serif" }}
+              >
+                {name}
+              </div>
+
+              <span className="mt-1 block text-xs font-medium text-[#55594F]">
                 <strong className="font-bold text-[#22271C] tabular-nums">
                   {count}
                 </strong>{" "}
@@ -110,21 +117,12 @@ export default function CitiesGrid({
               </span>
             </div>
 
-            <div className="flex items-end justify-between gap-2">
-              <div
-                className="min-w-0 flex-1 break-words text-[17px] font-bold leading-[1.2] tracking-[-0.4px] text-[#10140D]"
-                style={{ fontFamily: "'Space Grotesk', sans-serif" }}
-              >
-                {name}
-              </div>
-
-              <span
-                aria-hidden="true"
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#20261B] text-lg font-medium text-white transition-colors group-hover:bg-[#C8F135] group-hover:text-[#111]"
-              >
-                →
-              </span>
-            </div>
+            <span
+              aria-hidden="true"
+              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#20261B] text-base font-medium text-white transition-colors group-hover:bg-[#C8F135] group-hover:text-[#111]"
+            >
+              →
+            </span>
           </Link>
         ))}
       </div>
