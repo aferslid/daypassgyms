@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useDirectorySearchAnalytics } from "./useDirectorySearchAnalytics";
 import Link from "next/link";
 import CitySearch from "./CitySearch";
@@ -16,6 +16,13 @@ type Props = {
   countryCode: string;
 };
 
+function normalizeSearch(value: string) {
+  return value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim();
+}
 
 export default function CitiesGrid({
   cities,
@@ -25,86 +32,89 @@ export default function CitiesGrid({
 }: Props) {
   const [query, setQuery] = useState("");
 
-  const filteredCities = cities.filter(([city]) =>
-    formatCityPageName(countryCode, resolveCitySlug(countryCode, slugify(city)), city)
-      .toLowerCase().includes(query.toLowerCase())
+  // Sort a new array by the displayed city name; preserve the original
+  // count-based ordering for the most-listed-cities section.
+  const sortedCities = useMemo(
+    () =>
+      cities
+        .map(([city, count]) => {
+          const slug = resolveCitySlug(countryCode, slugify(city));
+          const name = formatCityPageName(countryCode, slug, city);
+          return { city, count, slug, name };
+        })
+        .sort((a, b) =>
+          a.name.localeCompare(b.name, "en", {
+            sensitivity: "base",
+            numeric: true,
+          })
+        ),
+    [cities, countryCode]
+  );
+
+  const normalizedQuery = normalizeSearch(query);
+  const filteredCities = sortedCities.filter(({ name }) =>
+    normalizeSearch(name).includes(normalizedQuery)
   );
 
   useDirectorySearchAnalytics("city", query, filteredCities.length);
 
   return (
     <>
-      <div className="mb-6 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+      <div className="mb-6 flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
         <div>
-          <p
-            className="inline-flex rounded-full bg-[#2F380B] px-3 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-[#C8F135]"
-            style={{ fontFamily: "'Space Grotesk', sans-serif" }}
-          >
-            Cities
-          </p>
-
           <h2
-            className="mt-1 text-[22px] font-extrabold tracking-[-0.5px] text-[#0C0C0C]"
+            className="text-[26px] font-extrabold leading-tight tracking-[-0.7px] text-[#0C0C0C]"
             style={{ fontFamily: "'Space Grotesk', sans-serif" }}
           >
             Cities in {countryName}
           </h2>
-
-          <p className="mt-1 text-[13px] text-[#999]">
-            Browse every city currently listed
+          <p aria-live="polite" className="mt-2 text-sm text-[#55594F]">
+            {normalizedQuery
+              ? `${filteredCities.length} of ${cities.length} cities`
+              : `${cities.length} ${cities.length === 1 ? "city" : "cities"} · A–Z`}
           </p>
         </div>
 
-        <div className="w-full md:w-[240px]">
+        <div className="w-full md:w-[340px]">
           <CitySearch value={query} onChange={setQuery} />
         </div>
       </div>
 
       <div
-        className="grid gap-2"
+        className="grid gap-3"
         style={{
-          gridTemplateColumns:
-            "repeat(auto-fill, minmax(210px, 1fr))",
+          gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 210px), 1fr))",
         }}
       >
-        {filteredCities.map(([city, count]) => (
+        {filteredCities.map(({ city, count, slug, name }) => (
           <Link
             key={city}
-            href={`/gyms/${countrySlug}/${resolveCitySlug(
-              countryCode,
-              slugify(city)
-            )}`}
-            className="group relative flex items-center justify-between overflow-hidden rounded-[10px] border border-[#EBEBEB] bg-white px-4 py-3 transition duration-150 hover:-translate-y-0.5 hover:border-[#C8F135]"
+            href={`/gyms/${countrySlug}/${slug}`}
+            className="group flex min-h-[82px] items-center justify-between gap-3 rounded-[14px] border border-[#D6D8D0] bg-white px-4 py-3.5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition hover:border-[#536500] hover:shadow-[0_3px_10px_rgba(0,0,0,0.07)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#536500]"
           >
-            <span className="absolute inset-y-0 left-0 w-[3px] bg-[#C8F135] opacity-0 transition-opacity group-hover:opacity-100" />
-
             <div className="min-w-0 flex-1">
-              <div className="truncate text-[13px] font-bold tracking-[-0.2px] text-[#111]">
-                {formatCityPageName(countryCode, resolveCitySlug(countryCode, slugify(city)), city)}
+              <div className="break-words text-[14px] font-bold leading-snug text-[#111]">
+                {name}
               </div>
 
-              <div className="text-[11px] text-[#999]">
-                {count} gym{count > 1 ? "s" : ""}
-              </div>
+              <span className="mt-2 inline-flex rounded-full bg-[#EFF1E8] px-2.5 py-0.5 text-xs font-semibold text-[#41483A]">
+                {count} {count === 1 ? "gym" : "gyms"}
+              </span>
             </div>
 
-            <span className="flex-shrink-0 text-[#ccc] transition-all group-hover:translate-x-0.5 group-hover:text-[#C8F135]">
-              →
-            </span>
-
             <span
-              className="pointer-events-none absolute -bottom-2 right-0 select-none text-[44px] font-extrabold leading-none tracking-[-2px] text-[#F0F0EE]"
               aria-hidden="true"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#F0F1EC] text-lg font-bold text-[#3D4630] transition group-hover:translate-x-0.5 group-hover:bg-[#C8F135] group-hover:text-[#111]"
             >
-              {count}
+              →
             </span>
           </Link>
         ))}
       </div>
 
       {filteredCities.length === 0 && (
-        <div className="rounded-[14px] border border-[#EBEBEB] bg-white p-6 text-[13px] text-[#777]">
-          No cities found for “{query}”.
+        <div className="rounded-[14px] border border-[#D6D8D0] bg-white p-6 text-sm text-[#55594F]">
+          No cities found{normalizedQuery ? ` for “${query.trim()}”` : ""}.
         </div>
       )}
     </>
