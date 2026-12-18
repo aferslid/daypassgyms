@@ -1,0 +1,27 @@
+import assert from "node:assert/strict";
+import { allowedEventTypes, isTrackingRequest, isBotUserAgent, parsePeriod, getReportBounds, makeOutreachReport } from "../lib/gymImpact.ts";
+
+const good = new Headers({origin:"https://www.daypassgyms.com","content-type":"application/json","sec-fetch-site":"same-origin"});
+assert.equal(isTrackingRequest(good), true);
+assert.equal(isTrackingRequest(new Headers({...Object.fromEntries(good),origin:"https://example.org"})), false);
+assert.equal(isTrackingRequest(new Headers({...Object.fromEntries(good),"sec-fetch-site":"cross-site"})), false);
+assert.equal(isTrackingRequest(new Headers({...Object.fromEntries(good),"content-type":"text/plain"})), false);
+assert.equal(isTrackingRequest(new Headers()), false);
+assert.equal(isBotUserAgent("Googlebot"), true);
+assert.equal(isBotUserAgent(null), true);
+assert.equal(isBotUserAgent("Mozilla/5.0"), false);
+assert.equal(parsePeriod("7"), "7");
+assert.equal(parsePeriod("invalid"), "30");
+assert.equal(parsePeriod("all"), "all");
+const now = new Date("2026-12-18T12:30:00Z");
+assert.equal(getReportBounds("2026-12-01T10:00:00Z", "7", now).since, "2026-12-12T00:00:00.000Z");
+assert.equal(getReportBounds("2026-12-15T10:00:00Z", "30", now).since, "2026-12-15T10:00:00.000Z");
+assert.equal(getReportBounds("2026-12-01T10:00:00Z", "all", now).since, "2026-12-01T10:00:00.000Z");
+assert.equal(getReportBounds("2026-12-19", "30", now), null);
+const actions = Object.fromEntries(allowedEventTypes.map(type => [type, type === "website" ? 5 : 0]));
+const report = makeOutreachReport({gymName:"Example Gym",profileUrl:"https://www.daypassgyms.com/gym/example-1",since:"2026-12-15T10:00:00.000Z",until:now.toISOString(),views:10,actions});
+assert.match(report,/Recorded gym profile views: 10/);
+assert.match(report,/Recorded outbound link clicks: 5 \(Official website: 5\)/);
+assert.match(report,/not unique visitors or confirmed gym visits or bookings/);
+assert.doesNotMatch(report,/Instagram: 0/);
+console.log("Gym impact: 19 checks passed");

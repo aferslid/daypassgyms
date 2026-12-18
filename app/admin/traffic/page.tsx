@@ -119,7 +119,7 @@ export default async function AdminTrafficPage({ searchParams }: Props) {
             </section>
           ))}
         </div>
-        <p className="mt-3 text-xs leading-relaxed text-[#555]">Views count visible profile openings, including repeat visits. Preview traffic and obvious bots are excluded where detectable. Clicks / views is an action ratio, not a booking or unique-user conversion rate, and may exceed 100%.</p>
+        <p className="mt-3 text-xs leading-relaxed text-[#555]">Views count visible profile openings, including repeat visits. Preview traffic and obvious bots are excluded where detectable. Clicks include direct actions from the map, so clicks / views is an action ratio, not a booking or unique-user conversion rate, and may exceed 100%. Use the outreach report for measured counts and a copyable summary.</p>
 
         <div className="mt-8 overflow-x-auto rounded-2xl border border-[#E3E3DD] bg-white">
           <table className="min-w-full text-left text-sm">
@@ -139,6 +139,9 @@ export default async function AdminTrafficPage({ searchParams }: Props) {
                   <td className="px-4 py-3 font-bold">
                     <Link href={`/gym/${slugify(row.name || "gym")}-${row.spot_id}`} target="_blank" rel="noopener noreferrer" className="hover:underline">
                       {row.name || `Gym ${row.spot_id}`}
+                    </Link>
+                    <Link href={`/admin/traffic/${row.spot_id}?period=${period}`} className="mt-1 block w-fit text-xs font-bold text-[#657B00] underline">
+                      Outreach report
                     </Link>
                   </td>
                   <td className="px-4 py-3 text-[#555]">{[row.city, row.country_full].filter(Boolean).join(", ") || "—"}</td>

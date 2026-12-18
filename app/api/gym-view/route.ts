@@ -1,22 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
 
-const origins = new Set(["https://www.daypassgyms.com", "https://daypassgyms.com"]);
-const botPattern = /bot\b|crawler|spider|slurp|headless|preview|curl|wget/i;
+import { isAdminSession } from "@/lib/adminSession";
+import { isTrackingRequest, isBotUserAgent } from "@/lib/gymImpact";
 
 export async function POST(request: NextRequest) {
   // Only the public production site may report activity. Do not accept
   // cross-site requests, non-browser traffic or the admin's own visits.
-  if (
-    !origins.has(request.headers.get("origin") ?? "") ||
-    request.headers.get("sec-fetch-site") === "cross-site" ||
-    !request.headers.get("content-type")?.startsWith("application/json")
-  ) {
+  if (!isTrackingRequest(request.headers)) {
     return NextResponse.json({ error: "Invalid request" }, { status: 403 });
   }
 
-  const userAgent = request.headers.get("user-agent") ?? "";
-  if (!userAgent || botPattern.test(userAgent) || request.cookies.get("admin_auth")?.value === "true") {
+  if (isBotUserAgent(request.headers.get("user-agent")) || await isAdminSession()) {
     return new NextResponse(null, { status: 204 });
   }
 
