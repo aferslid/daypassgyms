@@ -4,6 +4,7 @@ import { blogPosts } from "@/app/blog/posts";
 import countriesList from "world-countries";
 import { slugify } from "@/lib/slugify";
 import { resolveCitySlug } from "@/lib/cityAliases";
+import { isGymIdAlias } from "@/lib/gymIdAliases";
 export const revalidate = 86400;
 import { CHAINS } from "@/lib/chains";
 
@@ -199,6 +200,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const cities = new Set<string>();
 
   gyms.forEach((gym) => {
+    // Merged gym IDs redirect; only list canonical URLs in the sitemap.
+    if (isGymIdAlias(gym.id)) return;
+
     urls.push({
       url: `${baseUrl}/gym/${slugify(gym.name)}-${gym.id}`,
       priority: 0.7,
