@@ -5,16 +5,20 @@ type TravelGuidesProps = {
   title?: string;
   description?: string;
   limit?: number;
+  destinationPath?: string;
 };
 
 export default function TravelGuides({
   title = "Travel fitness guides",
   description = "Practical advice for finding gyms, using day passes and training while traveling.",
   limit = 3,
+  destinationPath,
 }: TravelGuidesProps) {
-  const guides = [...blogPosts]
+  const guides = blogPosts
+    .filter((guide) => !guide.destinationPath || guide.destinationPath === destinationPath)
     .sort(
       (a, b) =>
+        Number(Boolean(b.destinationPath)) - Number(Boolean(a.destinationPath)) ||
         new Date(b.publishedAt).getTime() -
         new Date(a.publishedAt).getTime()
     )
