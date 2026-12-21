@@ -1085,6 +1085,7 @@ const relatedCities = Array.from(
           )}
 
         <TravelGuides
+          destinationPath={`/gyms/${resolvedCountry.canonicalSlug}/${city}`}
           title={`Training in ${cityName}?`}
           description={`Before visiting a gym in ${cityName}, learn how gym day passes work, what to bring and how to compare gyms while travelling.`}
           limit={2}
