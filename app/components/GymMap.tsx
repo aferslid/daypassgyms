@@ -280,29 +280,8 @@ export default function GymMap() {
         </div>
       </div>
 
-      <div className="absolute left-4 top-[84px] z-[1000] rounded-[12px] border border-[#EBEBEB] bg-white px-3 py-2 shadow-xl">
-        <label className="block text-xs font-bold text-[#555]">
-          Activity
-          <select
-            value={activity}
-            onChange={(event) => {
-              const value = event.target.value;
-              setActivity(isGymType(value) ? value : "");
-              setSelectedSpot(null);
-              setMarkers([]);
-              setSpots([]);
-              setIsLoading(true);
-            }}
-            className="mt-1 block min-h-9 rounded-lg border border-[#DDDDD6] bg-white px-2 text-sm text-[#111]"
-          >
-            <option value="">All activities</option>
-            {GYM_TYPES.map((type) => <option key={type} value={type}>{formatGymType(type)}</option>)}
-          </select>
-        </label>
-      </div>
-
       {isLoading && (
-        <div className="absolute left-1/2 top-[164px] z-[1000] -translate-x-1/2 rounded-full bg-white px-4 py-2 text-[12px] font-bold text-[#111] shadow-xl">
+        <div className="absolute left-1/2 top-[84px] z-[1000] -translate-x-1/2 rounded-full bg-white px-4 py-2 text-[12px] font-bold text-[#111] shadow-xl">
           Loading gyms...
         </div>
       )}
@@ -366,11 +345,25 @@ export default function GymMap() {
         })}
       </MapContainer>
 
-      <div className="absolute bottom-5 left-5 z-[1000] rounded-[12px] border border-[#EBEBEB] bg-white px-4 py-3 shadow-xl">
-        <div className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#999]">
-          Showing
-        </div>
-        <div className="text-[15px] font-extrabold text-[#111]">{activity ? formatGymType(activity) : "All activities"}</div>
+      <div className={`absolute bottom-5 left-5 z-[1000] rounded-[12px] border border-[#EBEBEB] bg-white px-3 py-2 shadow-xl${selectedSpot ? " hidden lg:block" : ""}`}>
+        <label className="block text-xs font-bold text-[#555]">
+          Activity
+          <select
+            value={activity}
+            onChange={(event) => {
+              const value = event.target.value;
+              setActivity(isGymType(value) ? value : "");
+              setSelectedSpot(null);
+              setMarkers([]);
+              setSpots([]);
+              setIsLoading(true);
+            }}
+            className="mt-1 block min-h-9 rounded-lg border border-[#DDDDD6] bg-white px-2 text-sm text-[#111]"
+          >
+            <option value="">All activities</option>
+            {GYM_TYPES.map((type) => <option key={type} value={type}>{formatGymType(type)}</option>)}
+          </select>
+        </label>
       </div>
 
       {selectedSpot && (
