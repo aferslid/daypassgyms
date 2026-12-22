@@ -12,10 +12,12 @@ import TravelGuides from "@/app/components/TravelGuides";
 import Breadcrumbs from "@/app/components/Breadcrumbs";
 import { slugify } from "@/lib/slugify";
 import GymListingGrid from "@/app/components/GymListingGrid";
+import CountryActivityFilter from "@/app/components/CountryActivityFilter";
 import { countGymTypes, GYM_TYPES, matchesGymType } from "@/lib/gymType";
 import {
   resolveCitySlug,
   groupCanonicalCities,
+  countCityActivities,
 } from "@/lib/cityAliases";
 
 type CountryPageProps = {
@@ -430,6 +432,7 @@ const regions = supportsRegions
           .filter((gym): gym is Gym => Boolean(gym));
 
   const categoryCounts = countGymTypes(gyms);
+  const cityActivityCounts = countCityActivities(countryCode, gyms);
   const listingGyms = [...new Map([
     ...displayedGyms,
     ...GYM_TYPES.flatMap((type) => gyms.filter((gym) => matchesGymType(gym, type)).slice(0, 18)),
@@ -697,6 +700,7 @@ const regions = supportsRegions
         </section>
       )}
 
+      <CountryActivityFilter counts={categoryCounts} cityCounts={cityActivityCounts}>
       <section id="cities" className="mx-auto max-w-7xl px-6 py-14">
         
         <CitiesGrid
@@ -739,6 +743,7 @@ const regions = supportsRegions
           emptyMessage="No gyms found yet for this country."
         />
       </section>
+      </CountryActivityFilter>
 
             <section className="border-t border-[#E4E4E1] bg-[#F7F7F5]">
                 <div className="mx-auto max-w-7xl px-6 py-16">

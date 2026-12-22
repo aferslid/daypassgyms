@@ -1,6 +1,27 @@
 // Shared by the city page and the sitemap, so both always agree on the canonical city slug.
 
 import { slugify } from "./slugify";
+import { countGymTypes, type GymCategories, type GymType } from "./gymType";
+
+// Compute activity counts from the full country data, not the sampled cards.
+// The same canonical slug as the city directory keeps aliases and suburbs together.
+export function countCityActivities(
+  countryCode: string,
+  rows: (GymCategories & { city: string | null; state_code?: string | null })[]
+): Record<string, Partial<Record<GymType, number>>> {
+  const groups = new Map<string, GymCategories[]>();
+  for (const row of rows) {
+    if (!row.city?.trim()) continue;
+    const rawSlug = slugify(row.city);
+    if (!rawSlug) continue;
+    const slug = resolveCitySlug(countryCode, rawSlug, row.state_code);
+    const group = groups.get(slug);
+    if (group) group.push(row);
+    else groups.set(slug, [row]);
+  }
+  return Object.fromEntries([...groups].map(([slug, group]) => [slug, countGymTypes(group)]));
+}
+
 
 export function groupCanonicalCities(
   countryCode: string,
