@@ -25,6 +25,8 @@ type Contact = {
   facebook_url: string | null;
 };
 type VisitGym = Features & Contact & {
+  type: string | null;
+  secondary_types?: string[] | null;
   name: string;
   address: string | null;
   city: string | null;
@@ -241,7 +243,7 @@ function GymDescription({ gym }: { gym: VisitGym }) {
 }
 
 export function GymPageContent({ gym, countryName, dayPassLabel, isFreeTrialOnly }: { gym: VisitGym; countryName: string; dayPassLabel: string; isFreeTrialOnly: boolean }) {
-  const suggestion = { spot_id: gym.id, gym: gym.name, city: gym.city || "", country: gym.country_full || gym.country || "" };
+  const suggestion = { spot_id: gym.id, gym: gym.name, city: gym.city || "", country: gym.country_full || gym.country || "", gym_type: gym.type || "", secondary_types: (gym.secondary_types || []).join(",") };
   const mapsUrl = getMapsUrl(gym);
   return (
     <div className="mx-auto max-w-7xl px-6 pb-12 pt-6">

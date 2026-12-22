@@ -11,10 +11,8 @@ import CitiesGrid from "@/app/components/CitiesGrid";
 import TravelGuides from "@/app/components/TravelGuides";
 import Breadcrumbs from "@/app/components/Breadcrumbs";
 import { slugify } from "@/lib/slugify";
-import {
-  formatGymType,
-  getGymTypeBadgeClass,
-} from "@/lib/gymType";
+import GymListingGrid from "@/app/components/GymListingGrid";
+import { countGymTypes, GYM_TYPES, matchesGymType } from "@/lib/gymType";
 import {
   resolveCitySlug,
   groupCanonicalCities,
@@ -30,6 +28,7 @@ type Gym = {
   id: number;
   name: string;
   type: string | null;
+  secondary_types?: string[] | null;
   description: string | null;
   country: string | null;
   city: string | null;
@@ -336,7 +335,7 @@ async function fetchAllCountryGyms(countryCode: string | null): Promise<Gym[]> {
     const { data, error } = await supabase
       .from("spots")
       .select(
-        "id, name, type, description, country, city, state_code, photo_url, day_pass_price, week_pass_price, day_pass_note, currency, shower, free_trial"
+        "id, name, type, secondary_types, description, country, city, state_code, photo_url, day_pass_price, week_pass_price, day_pass_note, currency, shower, free_trial"
       )
       .eq("country", countryCode)
       .order("name")
@@ -429,6 +428,12 @@ const regions = supportsRegions
             )
           )
           .filter((gym): gym is Gym => Boolean(gym));
+
+  const categoryCounts = countGymTypes(gyms);
+  const listingGyms = [...new Map([
+    ...displayedGyms,
+    ...GYM_TYPES.flatMap((type) => gyms.filter((gym) => matchesGymType(gym, type)).slice(0, 18)),
+  ].map((gym) => [gym.id, gym] as const)).values()];
 
   const priceRanges = Object.entries(
     gyms.reduce((acc, gym) => {
@@ -716,62 +721,23 @@ const regions = supportsRegions
 
           {gyms.length > 18 && (
             <p className="mt-2 text-[13px] text-[#999]">
-              Showing gyms across popular cities. Choose a city above to explore all{" "}
+              Showing gyms across popular cities. Filter by activity or choose a city above to explore all{" "}
               {gyms.length} listed gyms in {countryName}.
             </p>
           )}
         </div>
 
-        <div
-          className="grid gap-3"
-          style={{ gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))" }}
-        >
-          {displayedGyms.map((gym: Gym) => (
-            <Link
-              key={gym.id}
-              href={`/gym/${slugify(gym.name)}-${gym.id}`}
-              className="group relative overflow-hidden rounded-[14px] border border-[#EBEBEB] bg-white p-4 transition duration-150 hover:-translate-y-0.5 hover:border-[#C8F135]"
-            >
-              <span className="absolute inset-y-0 left-0 w-[3px] bg-[#C8F135] opacity-0 transition-opacity group-hover:opacity-100" />
-
-              {gym.type && (
-                <span
-                  className={`mb-2 inline-flex rounded-full px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.08em] ${getGymTypeBadgeClass(gym.type)}`}
-                >
-                  {formatGymType(gym.type)}
-                </span>
-              )}
-
-              <h3 className="pr-10 text-[16px] font-extrabold tracking-[-0.4px] text-[#111]">
-                {gym.name}
-              </h3>
-
-              {gym.city && (
-                <p className="mt-1 text-[12px] text-[#999]">📍 {gym.city}</p>
-              )}
-
-              <div className="mt-4 flex flex-wrap gap-2 text-[11px]">
-                <span className="rounded-full bg-[#F2F2F0] px-3 py-1 text-[#555]">
-                  💰 {formatPrice(gym)}
-                </span>
-
-                <span className="rounded-full bg-[#F2F2F0] px-3 py-1 text-[#555]">
-                  {formatShower(gym)}
-                </span>
-              </div>
-
-              <div className="mt-5 text-[12px] font-bold text-[#0C0C0C] transition group-hover:text-[#C8F135]">
-                View gym →
-              </div>
-            </Link>
-          ))}
-        </div>
-
-        {(gyms || []).length === 0 && (
-          <div className="rounded-[14px] border border-[#EBEBEB] bg-white p-6 text-[#555]">
-            No gyms found yet for this country.
-          </div>
-        )}
+        <GymListingGrid
+          gyms={listingGyms.map((gym) => ({
+            id: gym.id, name: gym.name, city: gym.city, type: gym.type,
+            secondary_types: gym.secondary_types,
+            priceLabel: formatPrice(gym), showerLabel: formatShower(gym),
+          }))}
+          defaultIds={displayedGyms.map((gym) => gym.id)}
+          counts={categoryCounts}
+          sampleLimit={18}
+          emptyMessage="No gyms found yet for this country."
+        />
       </section>
 
             <section className="border-t border-[#E4E4E1] bg-[#F7F7F5]">

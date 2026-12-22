@@ -16,10 +16,7 @@ import {
   legacySlugify,
   formatCityPageName,
 } from "@/lib/cityAliases";
-import {
-  formatGymType,
-  getGymTypeBadgeClass,
-} from "@/lib/gymType";
+import GymListingGrid from "@/app/components/GymListingGrid";
 
 type CityPageProps = {
   params: Promise<{
@@ -32,6 +29,7 @@ type Gym = {
   id: number;
   name: string;
   type: string | null;
+  secondary_types?: string[] | null;
   description: string | null;
   country: string | null;
   city: string | null;
@@ -413,7 +411,7 @@ async function fetchCityGymsUncached(
   if (!countryCode) return [];
 
   const fields =
-    "id, name, type, description, country, city, state_code, photo_url, day_pass_price, week_pass_price, day_pass_note, currency, shower, free_trial";
+    "id, name, type, secondary_types, description, country, city, state_code, photo_url, day_pass_price, week_pass_price, day_pass_note, currency, shower, free_trial";
 
   const cityRows = await fetchCountryCities(countryCode);
 
@@ -814,62 +812,14 @@ const relatedCities = Array.from(
           </p>
         </div>
 
-        <div
-          className="grid gap-3"
-          style={{ gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))" }}
-        >
-          {(gyms || []).map((gym: Gym) => (
-            <Link
-              key={gym.id}
-              href={`/gym/${slugify(gym.name)}-${gym.id}`}
-              className="group relative overflow-hidden rounded-[14px] border border-[#EBEBEB] bg-white p-4 transition duration-150 hover:-translate-y-0.5 hover:border-[#C8F135]"
-            >
-              <span className="absolute inset-y-0 left-0 w-[3px] bg-[#C8F135] opacity-0 transition-opacity group-hover:opacity-100" />
-
-              {gym.type && (
-                <span
-                  className={`mb-2 inline-flex rounded-full px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.08em] ${getGymTypeBadgeClass(gym.type)}`}
-                >
-                  {formatGymType(gym.type)}
-                </span>
-              )}
-
-              <h3 className="pr-10 text-[16px] font-extrabold tracking-[-0.4px] text-[#111]">
-                {gym.name}
-              </h3>
-
-              {gym.city && (
-                <p className="mt-1 text-[12px] text-[#999]">📍 {gym.city}</p>
-              )}
-
-              {gym.description && (
-                <p className="mt-3 line-clamp-2 text-[12px] leading-relaxed text-[#777]">
-                  {gym.description}
-                </p>
-              )}
-
-              <div className="mt-4 flex flex-wrap gap-2 text-[11px]">
-                <span className="rounded-full bg-[#F2F2F0] px-3 py-1 text-[#555]">
-                  💰 {formatPrice(gym)}
-                </span>
-
-                <span className="rounded-full bg-[#F2F2F0] px-3 py-1 text-[#555]">
-                  {formatShower(gym)}
-                </span>
-              </div>
-
-              <div className="mt-5 text-[12px] font-bold text-[#0C0C0C] transition group-hover:text-[#C8F135]">
-                View gym →
-              </div>
-            </Link>
-          ))}
-        </div>
-
-        {(gyms || []).length === 0 && (
-          <div className="rounded-[14px] border border-[#EBEBEB] bg-white p-6 text-[#555]">
-            No gyms found yet for this city.
-          </div>
-        )}
+        <GymListingGrid
+          gyms={gyms.map((gym) => ({
+            id: gym.id, name: gym.name, city: gym.city, type: gym.type,
+            secondary_types: gym.secondary_types, description: gym.description,
+            priceLabel: formatPrice(gym), showerLabel: formatShower(gym),
+          }))}
+          emptyMessage="No gyms found yet for this city."
+        />
       </section>
 
     

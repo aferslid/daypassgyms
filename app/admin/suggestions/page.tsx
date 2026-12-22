@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import { isAdminSession } from "@/lib/adminSession";
 import { redirect } from "next/navigation";
 import AdminNav from "@/app/components/AdminNav";
+import { formatGymType } from "@/lib/gymType";
 
 function getAdminClient() {
   return createClient(
@@ -154,7 +155,8 @@ export default async function AdminSuggestionsPage() {
                   </p>
 
                   <div className="mt-3 space-y-2 text-sm">
-                    {s.gym_type && <p>Type: {s.gym_type}</p>}
+                    {s.gym_type && <p>Primary activity: {formatGymType(s.gym_type)}</p>}
+                    {Array.isArray(s.secondary_types) && <p>Additional activities: {s.secondary_types.length ? s.secondary_types.map((type: string) => formatGymType(type)).join(", ") : "None requested"}</p>}
                     {s.address && <p>Address: {s.address}</p>}
                     {s.phone && <p>Phone: {s.phone}</p>}
                     {s.gym_email && <p>Gym email: {s.gym_email}</p>}

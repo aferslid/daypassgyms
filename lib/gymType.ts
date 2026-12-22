@@ -40,3 +40,41 @@ export function getGymTypeBadgeClass(type: string | null) {
 
   return styles[normalized] || styles.gym;
 }
+export const GYM_TYPES = [
+  "gym", "crossfit", "hyrox", "functional", "boxing",
+  "martial_arts", "yoga", "calisthenics", "pilates",
+] as const;
+
+export type GymType = (typeof GYM_TYPES)[number];
+
+export function isGymType(value: unknown): value is GymType {
+  return typeof value === "string" && GYM_TYPES.some((type) => type === value);
+}
+
+export type GymCategories = {
+  type: string | null;
+  secondary_types?: readonly string[] | null;
+};
+
+export function getGymTypes(
+  primary: string | null | undefined,
+  secondary?: readonly string[] | null,
+): string[] {
+  const main = primary?.trim().toLowerCase();
+  const extra = Array.isArray(secondary) ? secondary.filter(isGymType) : [];
+  return [...new Set([...(main ? [main] : []), ...extra])];
+}
+
+export function matchesGymType(gym: GymCategories, selected: GymType | ""): boolean {
+  return selected === "" || getGymTypes(gym.type, gym.secondary_types).includes(selected);
+}
+
+export function countGymTypes(gyms: readonly GymCategories[]): Partial<Record<GymType, number>> {
+  const counts: Partial<Record<GymType, number>> = {};
+  for (const gym of gyms) {
+    for (const type of getGymTypes(gym.type, gym.secondary_types)) {
+      if (isGymType(type)) counts[type] = (counts[type] || 0) + 1;
+    }
+  }
+  return counts;
+}

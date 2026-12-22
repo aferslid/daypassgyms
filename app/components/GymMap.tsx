@@ -7,10 +7,8 @@ import Link from "next/link";
 import TrackedOutboundLink from "./TrackedOutboundLink";
 import "leaflet/dist/leaflet.css";
 import { slugify } from "@/lib/slugify";
-import {
-  formatGymType,
-  getGymTypeBadgeClass,
-} from "@/lib/gymType";
+import { formatGymType, GYM_TYPES, isGymType, type GymType } from "@/lib/gymType";
+import GymTypeBadges from "./GymTypeBadges";
 import { Ticket } from "lucide-react";
 
 
@@ -18,6 +16,7 @@ type Spot = {
   id: number;
   name: string;
   type: string;
+  secondary_types?: string[] | null;
   lat: number;
   lng: number;
   description: string | null;
@@ -41,6 +40,7 @@ type MapMarker = {
   id: number | null;
   name: string | null;
   type: string;
+  secondary_types?: string[] | null;
   lat: number;
   lng: number;
   description: string | null;
@@ -117,6 +117,7 @@ export default function GymMap() {
 
   const [bounds, setBounds] = useState<any>(null);
   const [zoomLevel, setZoomLevel] = useState(3);
+  const [activity, setActivity] = useState<GymType | "">("");
   const [markers, setMarkers] = useState<MapMarker[]>([]);
   const [spots, setSpots] = useState<Spot[]>([]);
   const [selectedSpot, setSelectedSpot] = useState<Spot | null>(null);
@@ -136,6 +137,7 @@ export default function GymMap() {
           north: String(bounds.north),
           east: String(bounds.east),
           zoom: String(zoomLevel),
+          ...(activity ? { activity } : {}),
         });
         const response = await fetch(`/api/map-markers?${params}`, {
           signal: controller.signal,
@@ -152,6 +154,7 @@ export default function GymMap() {
             id: m.id as number,
             name: m.name || "",
             type: m.type,
+            secondary_types: m.secondary_types,
             lat: m.lat,
             lng: m.lng,
             description: null,
@@ -178,7 +181,7 @@ export default function GymMap() {
       clearTimeout(timeout);
       controller.abort();
     };
-  }, [bounds, zoomLevel]);
+  }, [bounds, zoomLevel, activity]);
 
   const recenterOnUser = () => {
     if (!navigator.geolocation) return;
@@ -277,8 +280,29 @@ export default function GymMap() {
         </div>
       </div>
 
+      <div className="absolute left-4 top-[84px] z-[1000] rounded-[12px] border border-[#EBEBEB] bg-white px-3 py-2 shadow-xl">
+        <label className="block text-xs font-bold text-[#555]">
+          Activity
+          <select
+            value={activity}
+            onChange={(event) => {
+              const value = event.target.value;
+              setActivity(isGymType(value) ? value : "");
+              setSelectedSpot(null);
+              setMarkers([]);
+              setSpots([]);
+              setIsLoading(true);
+            }}
+            className="mt-1 block min-h-9 rounded-lg border border-[#DDDDD6] bg-white px-2 text-sm text-[#111]"
+          >
+            <option value="">All activities</option>
+            {GYM_TYPES.map((type) => <option key={type} value={type}>{formatGymType(type)}</option>)}
+          </select>
+        </label>
+      </div>
+
       {isLoading && (
-        <div className="absolute left-1/2 top-20 z-[1000] -translate-x-1/2 rounded-full bg-white px-4 py-2 text-[12px] font-bold text-[#111] shadow-xl">
+        <div className="absolute left-1/2 top-[164px] z-[1000] -translate-x-1/2 rounded-full bg-white px-4 py-2 text-[12px] font-bold text-[#111] shadow-xl">
           Loading gyms...
         </div>
       )}
@@ -346,7 +370,7 @@ export default function GymMap() {
         <div className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#999]">
           Showing
         </div>
-        <div className="text-[15px] font-extrabold text-[#111]">🏋️ Gyms only</div>
+        <div className="text-[15px] font-extrabold text-[#111]">{activity ? formatGymType(activity) : "All activities"}</div>
       </div>
 
       {selectedSpot && (
@@ -358,11 +382,7 @@ export default function GymMap() {
             ×
           </button>
 
-          <span
-            className={`inline-flex rounded-full px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.08em] ${getGymTypeBadgeClass(selectedSpot.type)}`}
-          >
-            {formatGymType(selectedSpot.type)}
-          </span>
+          <GymTypeBadges type={selectedSpot.type} secondaryTypes={selectedSpot.secondary_types} />
 
           <h2 className="mt-1 pr-8 text-[20px] font-extrabold tracking-[-0.5px] text-[#111]">
             {selectedSpot.name}
