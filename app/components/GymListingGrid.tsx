@@ -1,10 +1,19 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { slugify } from "@/lib/slugify";
-import { countGymTypes, formatGymType, GYM_TYPES, matchesGymType, isGymType, type GymCategories, type GymType } from "@/lib/gymType";
+import { countGymTypes, matchesGymType, isGymType, type GymCategories, type GymType } from "@/lib/gymType";
 import GymTypeBadges from "./GymTypeBadges";
+import { ActivitySelect, hasActivityOptions, useCountryActivity } from "./CountryActivityFilter";
+
+// Read a city link’s filter on hydration without changing static page generation.
+function subscribeToLocation(callback: () => void) {
+  window.addEventListener("popstate", callback);
+  return () => window.removeEventListener("popstate", callback);
+}
+function getLocationSearch() { return window.location.search; }
+function getServerSearch() { return ""; }
 
 type Listing = GymCategories & {
   id: number;
@@ -24,9 +33,13 @@ export default function GymListingGrid({
   emptyMessage: string;
   sampleLimit?: number;
 }) {
-  const [selected, setSelected] = useState<GymType | "">("");
+  const countryActivity = useCountryActivity();
+  const [localChoice, setLocalChoice] = useState<GymType | "" | null>(null);
+  const search = useSyncExternalStore(subscribeToLocation, getLocationSearch, getServerSearch);
   const totals = counts ?? countGymTypes(gyms);
-  const options = GYM_TYPES.filter((type) => (totals[type] ?? 0) > 0);
+  const requested = new URLSearchParams(search).get("activity");
+  const inherited = isGymType(requested) && (totals[requested] ?? 0) > 0 ? requested : "";
+  const selected = countryActivity?.selected ?? localChoice ?? inherited;
   const byId = new Map(gyms.map((gym) => [gym.id, gym]));
   const matches = selected ? gyms.filter((gym) => matchesGymType(gym, selected)) : gyms;
   const shown = selected
@@ -36,28 +49,15 @@ export default function GymListingGrid({
 
   return (
     <>
-      {options.length > 1 && (
+      {!countryActivity && hasActivityOptions(totals) && (
         <div className="mb-4 flex flex-wrap items-end gap-3">
-          <label className="block text-xs font-bold text-[#555]">
-            Activity
-            <select
-              value={selected}
-              onChange={(event) => {
-                const value = event.target.value;
-                setSelected(isGymType(value) ? value : "");
-              }}
-              className="mt-1 block min-h-11 rounded-[10px] border border-[#DDDDD6] bg-white px-3 text-sm text-[#111]"
-            >
-              <option value="">All activities</option>
-              {options.map((type) => <option key={type} value={type}>{formatGymType(type)} ({totals[type]})</option>)}
-            </select>
-          </label>
-          {selected && (
-            <p className="pb-2 text-sm text-[#555]" aria-live="polite">
-              {shown.length < total ? `Showing ${shown.length} of ${total} matches. Choose a city to see more.` : `${total} matching ${total === 1 ? "gym" : "gyms"}`}
-            </p>
-          )}
+          <ActivitySelect selected={selected} onChange={setLocalChoice} counts={totals} />
         </div>
+      )}
+      {selected && (
+        <p className="mb-4 text-sm text-[#555]" aria-live="polite">
+          {shown.length < total ? `Showing ${shown.length} of ${total} matches. Choose a city to see more.` : `${total} matching ${total === 1 ? "gym" : "gyms"}`}
+        </p>
       )}
       <div className="grid gap-3" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))" }}>
         {shown.map((gym) => (
