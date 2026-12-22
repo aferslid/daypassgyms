@@ -1,5 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
+import { GYM_TYPES, isGymType } from "@/lib/gymType";
 
 function textOrNull(value: unknown) {
   if (typeof value !== "string") return null;
@@ -21,6 +22,20 @@ export async function POST(request: Request) {
         { status: 400 }
       );
     }
+
+    const primaryType = textOrNull(body.gym_type);
+    if (primaryType !== null && primaryType !== "other" && !isGymType(primaryType)) {
+      return NextResponse.json({ error: "Invalid primary activity." }, { status: 400 });
+    }
+    const rawSecondary = body.secondary_types;
+    if (rawSecondary != null && (!Array.isArray(rawSecondary) ||
+      rawSecondary.length > GYM_TYPES.length ||
+      !rawSecondary.every(isGymType))) {
+      return NextResponse.json({ error: "Invalid additional activities." }, { status: 400 });
+    }
+    const secondaryTypes = Array.isArray(rawSecondary)
+      ? [...new Set(rawSecondary.filter(isGymType))].filter((type) => type !== primaryType)
+      : null;
 
     const submissionType =
       body.submission_type === "update" ||
@@ -80,7 +95,8 @@ export async function POST(request: Request) {
         submitter_is_owner: submitterIsOwner,
 
         gym_name: gymName,
-        gym_type: textOrNull(body.gym_type),
+        gym_type: primaryType,
+        secondary_types: secondaryTypes,
 
         city: textOrNull(body.city),
         country: textOrNull(body.country),

@@ -1,5 +1,6 @@
 import Header from "../components/Header";
 import SuggestForm from "./SuggestForm";
+import { isGymType } from "@/lib/gymType";
 
 export const metadata = {
   title: "Add or Update a Gym",
@@ -21,6 +22,8 @@ export default async function SuggestPage({
     city?: string;
     country?: string;
     spot_id?: string;
+    gym_type?: string;
+    secondary_types?: string;
   }>;
 }) {
 
@@ -39,6 +42,11 @@ export default async function SuggestPage({
     params.spot_id && !Number.isNaN(Number(params.spot_id))
       ? Number(params.spot_id)
       : null;
+
+  const initialGymType = isGymType(params.gym_type) || params.gym_type === "other" ? params.gym_type : "";
+  const initialSecondaryTypes = typeof params.secondary_types === "string"
+    ? [...new Set(params.secondary_types.split(",").filter(isGymType))].filter((type) => type !== initialGymType)
+    : [];
 
   const initialCity = params.city || "";
   const initialCountry = params.country || "";
@@ -80,6 +88,8 @@ export default async function SuggestPage({
             initialCountry={initialCountry}
             initialSpotId={initialSpotId}
             initialIsOwner={initialIsOwner}
+            initialGymType={initialGymType}
+            initialSecondaryTypes={initialSecondaryTypes}
           />
         </div>
       </section>

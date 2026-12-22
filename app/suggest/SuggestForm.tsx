@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { formatGymType, GYM_TYPES, type GymType } from "@/lib/gymType";
 
 type SubmissionType = "new" | "update";
 
@@ -11,6 +12,8 @@ type Props = {
   initialCountry?: string;
   initialSpotId?: number | null;
   initialIsOwner?: boolean;
+  initialGymType?: string;
+  initialSecondaryTypes?: GymType[];
 };
 
 const inputClass =
@@ -45,11 +48,16 @@ export default function SuggestForm({
   initialCountry = "",
   initialSpotId = null,
   initialIsOwner = false,
+  initialGymType = "",
+  initialSecondaryTypes = [],
 }: Props) {
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [isOwner, setIsOwner] = useState(initialIsOwner);
+  const [primaryType, setPrimaryType] = useState(initialGymType);
+  const [secondaryTypes, setSecondaryTypes] = useState<GymType[]>(initialSecondaryTypes);
+  const [categoriesEdited, setCategoriesEdited] = useState(false);
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -86,6 +94,8 @@ export default function SuggestForm({
 
       gym_name: String(formData.get("gym_name") || "").trim(),
       gym_type: String(formData.get("gym_type") || "").trim(),
+      secondary_types: categoriesEdited || initialGymType || initialType === "new"
+        ? secondaryTypes.filter((type) => type !== primaryType) : undefined,
 
       city: String(formData.get("city") || "").trim(),
       country: String(formData.get("country") || "").trim(),
@@ -211,6 +221,9 @@ export default function SuggestForm({
         );
 
         form.reset();
+        setPrimaryType(initialGymType);
+        setSecondaryTypes(initialSecondaryTypes);
+        setCategoriesEdited(false);
         return;
       }
     }
@@ -219,7 +232,10 @@ export default function SuggestForm({
     setSuccess(true);
     setErrorMessage("");
     form.reset();
-      }
+    setPrimaryType(initialGymType);
+    setSecondaryTypes(initialSecondaryTypes);
+    setCategoriesEdited(false);
+  }
 
   return (
     <form onSubmit={handleSubmit} className="space-y-5">
@@ -294,19 +310,46 @@ export default function SuggestForm({
         className={inputClass}
       />
 
-      <select name="gym_type" className={inputClass} defaultValue="">
-        <option value="">Gym type</option>
-        <option value="gym">Gym</option>
-        <option value="crossfit">CrossFit</option>
-        <option value="hyrox">HYROX</option>
-        <option value="functional">Functional training</option>
-        <option value="boxing">Boxing</option>
-        <option value="martial_arts">Martial arts</option>
-        <option value="yoga">Yoga</option>
-        <option value="calisthenics">Calisthenics</option>
-        <option value="pilates">Pilates</option>
-        <option value="other">Other</option>
-      </select>
+      <label className="block text-sm font-bold text-[#333]">
+        Primary activity
+        <select
+          name="gym_type"
+          className={inputClass}
+          value={primaryType}
+          onChange={(event) => {
+            const value = event.target.value;
+            setPrimaryType(value);
+            setSecondaryTypes((previous) => previous.filter((type) => type !== value));
+            setCategoriesEdited(true);
+          }}
+        >
+          <option value="">Not specified</option>
+          {GYM_TYPES.map((type) => <option key={type} value={type}>{formatGymType(type)}</option>)}
+          <option value="other">Other</option>
+        </select>
+      </label>
+
+      <fieldset className="rounded-[12px] border border-[#EBEBEB] p-4">
+        <legend className="px-1 text-sm font-bold text-[#333]">Additional activities (optional)</legend>
+        <p className="mb-3 text-xs text-[#666]">Select other activities available at the same gym. No need to create a separate listing.</p>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {GYM_TYPES.filter((type) => type !== primaryType).map((type) => (
+            <label key={type} className="flex items-center gap-2 text-sm text-[#333]">
+              <input
+                type="checkbox"
+                checked={secondaryTypes.includes(type)}
+                onChange={(event) => {
+                  const checked = event.target.checked;
+                  setSecondaryTypes((previous) => checked ? [...previous, type] : previous.filter((item) => item !== type));
+                  setCategoriesEdited(true);
+                }}
+                className="h-4 w-4 accent-[#657B00]"
+              />
+              {formatGymType(type)}
+            </label>
+          ))}
+        </div>
+      </fieldset>
 
       <div className="grid gap-5 md:grid-cols-2">
         <input

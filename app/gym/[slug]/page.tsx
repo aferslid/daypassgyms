@@ -14,10 +14,8 @@ import Breadcrumbs, {
 import { slugify } from "@/lib/slugify";
 import { resolveCitySlug } from "@/lib/cityAliases";
 import { resolveGymId } from "@/lib/gymIdAliases";
-import {
-  formatGymType,
-  getGymTypeBadgeClass,
-} from "@/lib/gymType";
+import { formatGymType, getGymTypes } from "@/lib/gymType";
+import GymTypeBadges from "@/app/components/GymTypeBadges";
 import TrackedOutboundLink from "@/app/components/TrackedOutboundLink";
 import { SiGooglemaps } from "react-icons/si";
 import { FaInstagram, FaPhone, FaGlobe, FaFacebook } from "react-icons/fa";
@@ -39,6 +37,7 @@ type Gym = {
   id: number;
   name: string;
   type: string | null;
+  secondary_types?: string[] | null;
   description: string | null;
   country: string | null;
   city: string | null;
@@ -76,6 +75,7 @@ type RelatedGym = {
   id: number;
   name: string;
   type: string | null;
+  secondary_types?: string[] | null;
   country: string | null;
   country_full: string | null;
   city: string | null;
@@ -91,7 +91,7 @@ const getGymById = cache(async (gymId: number): Promise<Gym | null> => {
   const { data, error } = await supabase
     .from("spots")
     .select(
-      "id, name, type, description, country, city, state_code, lat, lng, photo_url, created_at, google_name, phone, address, website_url, instagram_url, facebook_url, google_maps_url, country_full, day_pass_price, day_pass_note, currency, shower, pool, wifi, locker, free_trial, free_trial_duration, week_pass_price, access_gender, price_verified_at, access_gender, price_verified_at, chain"
+      "id, name, type, secondary_types, description, country, city, state_code, lat, lng, photo_url, created_at, google_name, phone, address, website_url, instagram_url, facebook_url, google_maps_url, country_full, day_pass_price, day_pass_note, currency, shower, pool, wifi, locker, free_trial, free_trial_duration, week_pass_price, access_gender, price_verified_at, access_gender, price_verified_at, chain"
     )
     .eq("id", gymId)
     .maybeSingle();
@@ -195,7 +195,7 @@ const fetchRelatedGyms = unstable_cache(
     const { data, error } = await supabase
       .from("spots")
       .select(
-        "id, name, type, country, country_full, city, day_pass_price, day_pass_note, currency, shower, week_pass_price, free_trial"
+        "id, name, type, secondary_types, country, country_full, city, day_pass_price, day_pass_note, currency, shower, week_pass_price, free_trial"
       )
       .eq("country", country)
       .eq("city", city)
@@ -206,7 +206,7 @@ const fetchRelatedGyms = unstable_cache(
 
     return (data || []) as RelatedGym[];
   },
-  ["related-gyms-v1"],
+  ["related-gyms-v2"],
   {
     revalidate: 86400,
     tags: ["related-gyms"],
@@ -320,7 +320,7 @@ const defaultDescription = !hasPaidPrice && weeklyLabel
     gym.wifi === true ? "Wi-Fi" : "",
     gym.pool === true ? "pool" : "",
   ].filter(Boolean);
-  const description = ctrTestName && priceLabel
+  const baseDescription = ctrTestName && priceLabel
     ? [
         `${ctrTestName}${locationLabel ? ` in ${locationLabel}` : ""}: day pass ${priceLabel}.`,
         gym.id === 159667 && /\b(iva|tax)\b/i.test(gym.description || "") ? "Tax applies." : "",
@@ -329,6 +329,10 @@ const defaultDescription = !hasPaidPrice && weeklyLabel
         "Check visitor access before training.",
       ].filter(Boolean).join(" ")
     : defaultDescription;
+  const activityTypes = getGymTypes(gym.type, gym.secondary_types);
+  const description = activityTypes.length > 1
+    ? `${baseDescription} Activities: ${activityTypes.map(formatGymType).join(", ")}.`
+    : baseDescription;
 
   const canonicalSlug = `${slugify(gym.name)}-${gym.id}`;
 
@@ -443,13 +447,7 @@ function RelatedGymCard({ gym }: { gym: RelatedGym }) {
 
       <div className="mt-5 flex flex-wrap gap-2">
 
-        {gym.type && (
-          <span
-            className={`rounded-full px-3 py-1 text-[11px] font-bold ${getGymTypeBadgeClass(gym.type)}`}
-          >
-            {formatGymType(gym.type)}
-          </span>
-        )}
+        <GymTypeBadges type={gym.type} secondaryTypes={gym.secondary_types} className="px-3 py-1 text-[11px] font-bold" />
 
         <span className="rounded-full bg-white px-3 py-1 text-[11px] font-bold text-[#555]">
           Day: {noDayPass(gym) ? "Not available" : dayPrice(gym) === null && weekPrice(gym) !== null ? "Not confirmed" : formatPrice(gym)}
@@ -757,13 +755,7 @@ if (typedGym.country && typedGym.city) {
             >
               <div className="min-w-0">
 
-                <span
-                  className={`inline-flex rounded-full px-3 py-1.5
-                    text-[10px] font-bold uppercase tracking-[0.12em]
-                    ${getGymTypeBadgeClass(typedGym.type)}`}
-                >
-                  {formatGymType(typedGym.type)}
-                </span>
+                <GymTypeBadges type={typedGym.type} secondaryTypes={typedGym.secondary_types} className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.12em]" />
 
                 <h1 className="mt-3 max-w-4xl break-words
                   text-[28px] font-extrabold leading-[1.12]
