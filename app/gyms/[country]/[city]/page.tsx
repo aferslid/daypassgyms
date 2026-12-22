@@ -817,7 +817,9 @@ const relatedCities = Array.from(
             id: gym.id, name: gym.name, city: gym.city, type: gym.type,
             secondary_types: gym.secondary_types, description: gym.description,
             priceLabel: formatPrice(gym), showerLabel: formatShower(gym),
+            dayPassPrice: gym.day_pass_price, currency: gym.currency,
           }))}
+          priceFilter
           emptyMessage="No gyms found yet for this city."
         />
       </section>

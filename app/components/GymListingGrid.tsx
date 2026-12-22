@@ -5,6 +5,7 @@ import Link from "next/link";
 import { slugify } from "@/lib/slugify";
 import { countGymTypes, matchesGymType, isGymType, type GymCategories, type GymType } from "@/lib/gymType";
 import GymTypeBadges from "./GymTypeBadges";
+import { getDayPassCurrencies, matchesDayPassBudget, parseMaxDayPassPrice, type DayPassPrice } from "@/lib/dayPassPrice";
 import { ActivitySelect, hasActivityOptions, useCountryActivity } from "./CountryActivityFilter";
 
 // Read a city link’s filter on hydration without changing static page generation.
@@ -15,7 +16,7 @@ function subscribeToLocation(callback: () => void) {
 function getLocationSearch() { return window.location.search; }
 function getServerSearch() { return ""; }
 
-type Listing = GymCategories & {
+type Listing = GymCategories & DayPassPrice & {
   id: number;
   name: string;
   city: string | null;
@@ -25,38 +26,87 @@ type Listing = GymCategories & {
 };
 
 export default function GymListingGrid({
-  gyms, defaultIds, counts, emptyMessage, sampleLimit,
+  gyms, defaultIds, counts, emptyMessage, sampleLimit, priceFilter = false,
 }: {
   gyms: Listing[];
   defaultIds?: number[];
   counts?: Partial<Record<GymType, number>>;
   emptyMessage: string;
   sampleLimit?: number;
+  priceFilter?: boolean;
 }) {
   const countryActivity = useCountryActivity();
   const [localChoice, setLocalChoice] = useState<GymType | "" | null>(null);
+  const [budgetInput, setBudgetInput] = useState("");
+  const [currencyChoice, setCurrencyChoice] = useState<string | null>(null);
   const search = useSyncExternalStore(subscribeToLocation, getLocationSearch, getServerSearch);
   const totals = counts ?? countGymTypes(gyms);
   const requested = new URLSearchParams(search).get("activity");
   const inherited = isGymType(requested) && (totals[requested] ?? 0) > 0 ? requested : "";
   const selected = countryActivity?.selected ?? localChoice ?? inherited;
+  const currencies = priceFilter ? getDayPassCurrencies(gyms) : [];
+  const currency = currencyChoice && currencies.includes(currencyChoice) ? currencyChoice : currencies[0];
+  const budget = priceFilter && currency ? parseMaxDayPassPrice(budgetInput) : null;
+  const hasBudget = budget !== null && !!currency;
+  const invalidBudget = !!budgetInput.trim() && budget === null;
+  const showActivity = !countryActivity && hasActivityOptions(totals);
+  const showPrice = priceFilter && currencies.length > 0;
   const byId = new Map(gyms.map((gym) => [gym.id, gym]));
-  const matches = selected ? gyms.filter((gym) => matchesGymType(gym, selected)) : gyms;
-  const shown = selected
+  const activityMatches = selected ? gyms.filter((gym) => matchesGymType(gym, selected)) : gyms;
+  const matches = budget !== null && currency
+    ? activityMatches.filter((gym) => matchesDayPassBudget(gym, currency, budget))
+    : activityMatches;
+  const shown = selected || hasBudget
     ? (sampleLimit ? matches.slice(0, sampleLimit) : matches)
     : defaultIds ? defaultIds.flatMap((id) => byId.get(id) ?? []) : matches;
-  const total = selected ? totals[selected] ?? 0 : gyms.length;
+  const total = hasBudget ? matches.length : selected ? totals[selected] ?? 0 : gyms.length;
 
   return (
     <>
-      {!countryActivity && hasActivityOptions(totals) && (
+      {(showActivity || showPrice) && (
         <div className="mb-4 flex flex-wrap items-end gap-3">
-          <ActivitySelect selected={selected} onChange={setLocalChoice} counts={totals} />
+          {showActivity && <ActivitySelect selected={selected} onChange={setLocalChoice} counts={totals} />}
+          {showPrice && (
+            <>
+              <label className="block text-xs font-bold text-[#555]">
+                Max day pass price{currencies.length === 1 ? ` (${currency})` : ""}
+                <input
+                  type="number"
+                  inputMode="decimal"
+                  min={0}
+                  step="any"
+                  placeholder="Any price"
+                  value={budgetInput}
+                  aria-invalid={invalidBudget}
+                  onChange={(event) => setBudgetInput(event.target.value)}
+                  className="mt-1 block min-h-11 w-40 rounded-[10px] border border-[#DDDDD6] bg-white px-3 text-sm text-[#111] placeholder:text-[#666] aria-invalid:border-red-600"
+                />
+              </label>
+              {currencies.length > 1 && (
+                <label className="block text-xs font-bold text-[#555]">
+                  Currency
+                  <select
+                    value={currency}
+                    onChange={(event) => setCurrencyChoice(event.target.value)}
+                    className="mt-1 block min-h-11 rounded-[10px] border border-[#DDDDD6] bg-white px-3 text-sm text-[#111]"
+                  >
+                    {currencies.map((code) => <option key={code} value={code}>{code}</option>)}
+                  </select>
+                </label>
+              )}
+              {budgetInput !== "" && (
+                <button type="button" onClick={() => setBudgetInput("")} className="min-h-11 px-2 text-sm font-bold text-[#555] hover:text-[#111]">
+                  Clear price
+                </button>
+              )}
+            </>
+          )}
         </div>
       )}
-      {selected && (
+      {invalidBudget && showPrice && <p className="mb-4 text-sm text-red-700">Enter a non-negative price.</p>}
+      {(selected || hasBudget) && (
         <p className="mb-4 text-sm text-[#555]" aria-live="polite">
-          {shown.length < total ? `Showing ${shown.length} of ${total} matches. Choose a city to see more.` : `${total} matching ${total === 1 ? "gym" : "gyms"}`}
+          {shown.length < total ? `Showing ${shown.length} of ${total} matches. Choose a city to see more.` : `${total} matching ${total === 1 ? "gym" : "gyms"}`}{hasBudget && ` · Listed day pass prices in ${currency} only`}
         </p>
       )}
       <div className="grid gap-3" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))" }}>
@@ -80,7 +130,7 @@ export default function GymListingGrid({
         ))}
       </div>
       {shown.length === 0 && (
-        <div className="rounded-[14px] border border-[#EBEBEB] bg-white p-6 text-[#555]">{selected ? "No gyms match this activity." : emptyMessage}</div>
+        <div className="rounded-[14px] border border-[#EBEBEB] bg-white p-6 text-[#555]">{hasBudget ? (selected ? "No gyms match this activity and price." : "No gyms match this price.") : selected ? "No gyms match this activity." : emptyMessage}</div>
       )}
     </>
   );
