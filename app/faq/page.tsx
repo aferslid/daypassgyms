@@ -50,7 +50,7 @@ const sections = [
 export default function HelpPage() {
   return (
     <>
-      <Header />
+      <Header standalone />
       <main className="min-h-screen bg-[#F7F7F5] text-[#111]">
         <div className="mx-auto max-w-5xl px-6 py-12 md:py-16">
           <h1 className="max-w-3xl text-4xl font-extrabold leading-tight tracking-[-1.5px] md:text-5xl">Frequently asked questions</h1>
