@@ -66,6 +66,7 @@ type Gym = {
   free_trial: boolean | null;
   free_trial_duration: string | null;
   week_pass_price: number | null;
+  month_pass_price: number | null;
   access_gender: string | null;
   price_verified_at: string | null;
   chain: string | null;
@@ -91,7 +92,7 @@ const getGymById = cache(async (gymId: number): Promise<Gym | null> => {
   const { data, error } = await supabase
     .from("spots")
     .select(
-      "id, name, type, secondary_types, description, country, city, state_code, lat, lng, photo_url, created_at, google_name, phone, address, website_url, instagram_url, facebook_url, google_maps_url, country_full, day_pass_price, day_pass_note, currency, shower, pool, wifi, locker, free_trial, free_trial_duration, week_pass_price, access_gender, price_verified_at, access_gender, price_verified_at, chain"
+      "id, name, type, secondary_types, description, country, city, state_code, lat, lng, photo_url, created_at, google_name, phone, address, website_url, instagram_url, facebook_url, google_maps_url, country_full, day_pass_price, day_pass_note, currency, shower, pool, wifi, locker, free_trial, free_trial_duration, week_pass_price, month_pass_price, access_gender, price_verified_at, access_gender, price_verified_at, chain"
     )
     .eq("id", gymId)
     .maybeSingle();
