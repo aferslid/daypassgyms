@@ -7,7 +7,7 @@ import {
   FaMapMarkerAlt, FaBuilding, FaFlag, FaTicketAlt, FaCalendarAlt,
 } from "react-icons/fa";
 import TrackedOutboundLink from "@/app/components/TrackedOutboundLink";
-import { noDayPass } from "@/lib/visitorPass";
+import { monthPrice, formatPassAmount, noDayPass } from "@/lib/visitorPass";
 
 type Features = {
   access_gender: string | null;
@@ -40,6 +40,7 @@ type VisitGym = Features & Contact & {
   day_pass_price: number | null;
   day_pass_note: string | null;
   week_pass_price: number | null;
+  month_pass_price: number | null;
   currency: string | null;
   free_trial: boolean | null;
   free_trial_duration: string | null;
@@ -99,7 +100,7 @@ export function GymFeatures({ gym }: { gym: Features }) {
         <FeatureTile label="Wi-Fi" value={gym.wifi} icon={<FaWifi />} />
         <FeatureTile label="Swimming pool" value={gym.pool} icon={<FaSwimmingPool />} />
       </div>
-      <p className="mt-5 border-t border-[#E8E8E4] pt-4 text-xs leading-relaxed text-[#666]">Not confirmed means the information has not been verified. Confirm facilities with the gym before visiting.</p>
+      <p className="mt-5 border-t border-[#E8E8E4] pt-4 text-xs leading-relaxed text-[#666]">Not confirmed means the information has not been verified. Lockers may require your own padlock, key deposit or an extra fee. <Link href="/faq#facilities" className="font-bold text-[#657B00] underline">About facility information</Link>.</p>
     </section>
   );
 }
@@ -109,6 +110,7 @@ function GymPricing({ gym, dayPassLabel, isFreeTrialOnly }: { gym: VisitGym; day
   const week = gym.week_pass_price === null || gym.week_pass_price === undefined ? null : Number(gym.week_pass_price);
   const weekKnown = week !== null && Number.isFinite(week) && week > 0 && Boolean(currency);
   const weekLabel = weekKnown ? `${amount(week!)} ${currency}` : "Not confirmed";
+  const month = monthPrice(gym);
   const trialLabel = gym.free_trial === true ? (gym.free_trial_duration?.trim() || "Available") : gym.free_trial === false ? "Not available" : "Not confirmed";
   const hasDay = Number(gym.day_pass_price) > 0 && Boolean(currency);
   const verified = gym.price_verified_at ? new Date(`${gym.price_verified_at.slice(0, 10)}T00:00:00Z`) : null;
@@ -116,7 +118,7 @@ function GymPricing({ gym, dayPassLabel, isFreeTrialOnly }: { gym: VisitGym; day
     <section id="visit-prices" className={`${panel} scroll-mt-6`}>
       <p className={eyebrow}>Visitor passes</p>
       <h2 className="mt-1 text-[24px] font-extrabold tracking-[-0.5px] text-[#111]">Prices &amp; access</h2>
-      <div className="mt-5 grid gap-3 sm:grid-cols-3">
+      <div className={`mt-5 grid gap-3 ${month !== null ? "sm:grid-cols-2 xl:grid-cols-4" : "sm:grid-cols-3"}`}>
         <div className={`rounded-xl border p-4 ${hasDay ? "border-[#DDE6B0] bg-[#F2F8D9]" : "border-[#E8E8E4] bg-[#F5F5F3]"}`}>
           <div className="flex items-center gap-2 text-xs font-bold text-[#4C5919]"><FaTicketAlt aria-hidden="true" /> Day pass</div>
           <p className={`mt-3 break-words font-extrabold leading-tight text-[#111] ${hasDay ? "text-[28px] tracking-[-0.8px]" : "text-sm"}`}>{noDayPass(gym) ? "Not available" : isFreeTrialOnly ? "Free trial only" : !hasDay && weekKnown ? "Not confirmed" : dayPassLabel === "Price unknown" ? "Not confirmed" : dayPassLabel}</p>
@@ -125,6 +127,10 @@ function GymPricing({ gym, dayPassLabel, isFreeTrialOnly }: { gym: VisitGym; day
           <div className="flex items-center gap-2 text-xs font-bold text-[#555]"><FaCalendarAlt aria-hidden="true" /> Week pass</div>
           <p className={`mt-3 break-words font-extrabold text-[#111] ${weekKnown ? "text-xl" : "text-sm text-[#666]"}`}>{weekLabel}</p>
         </div>
+        {month !== null && <div className="rounded-xl border border-[#E8E8E4] bg-[#F5F5F3] p-4">
+          <div className="flex items-center gap-2 text-xs font-bold text-[#555]"><FaCalendarAlt aria-hidden="true" /> Month pass</div>
+          <p className="mt-3 break-words text-xl font-extrabold text-[#111]">{formatPassAmount(month, gym.currency)}</p>
+        </div>}
         <div className="rounded-xl border border-[#E8E8E4] bg-[#F5F5F3] p-4">
           <div className="flex items-center gap-2 text-xs font-bold text-[#555]"><FaTicketAlt aria-hidden="true" /> Free trial</div>
           <p className={`mt-3 break-words font-extrabold ${gym.free_trial === true ? "text-base text-[#286438]" : "text-sm text-[#666]"}`}>{trialLabel}</p>
@@ -133,7 +139,7 @@ function GymPricing({ gym, dayPassLabel, isFreeTrialOnly }: { gym: VisitGym; day
       <div className="mt-5 border-t border-[#E8E8E4] pt-4">
         {gym.day_pass_note?.trim() && gym.day_pass_note !== "Free trial only" && (hasDay || weekKnown || noDayPass(gym)) && <p className="mb-3 text-sm leading-relaxed text-[#555]">{gym.day_pass_note}</p>}
         {verified && !Number.isNaN(verified.getTime()) && <p className="text-xs font-bold text-[#555]">Price last verified {verified.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" })}</p>}
-        <p className="mt-1 text-xs leading-relaxed text-[#666]">Prices and access conditions may change. Confirm the current offer and visitor eligibility before training.</p>
+        <p className="mt-1 text-xs leading-relaxed text-[#666]">Prices and access conditions may change. Confirm the current offer and visitor eligibility before training. <Link href="/faq#passes" className="font-bold text-[#657B00] underline">How visitor passes work</Link>.</p>
       </div>
     </section>
   );

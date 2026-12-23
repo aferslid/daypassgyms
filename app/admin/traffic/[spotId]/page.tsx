@@ -90,6 +90,7 @@ export default async function GymImpactPage({ params, searchParams }: Props) {
           <h1 className="mt-2 text-3xl font-black tracking-tight">{name}</h1>
           <p className="mt-1 text-sm text-[#555]">{[gym.city, gym.country_full].filter(Boolean).join(", ")}</p>
           <Link href={profilePath} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block text-sm font-bold underline">Open gym profile</Link>
+          <Link href={`/admin/partnerships?q=${spotId}`} className="ml-3 text-sm font-bold text-[#657B00] underline">Track partnership</Link>
         </div>
         <AdminNav />
       </header>

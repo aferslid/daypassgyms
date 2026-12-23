@@ -170,6 +170,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${baseUrl}/chains`, priority: 0.8 },
     { url: `${baseUrl}/blog`, priority: 0.8, lastModified: now },
     { url: `${baseUrl}/about`, priority: 0.6, lastModified: now },
+    { url: `${baseUrl}/faq`, priority: 0.6 },
     { url: `${baseUrl}/for-gym-owners`, priority: 0.6 },
     { url: `${baseUrl}/partnerships`, priority: 0.6 },
   ];

@@ -60,6 +60,10 @@ export default function Footer() {
                 About
                 </Link>
 
+                <Link href="/faq" className="block hover:text-black">
+                  FAQ &amp; Help
+                </Link>
+
                 <Link href="/partnerships" className="block hover:text-black">
                   Partnerships
                 </Link>

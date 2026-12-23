@@ -39,3 +39,18 @@ test("budget and activity filters combine, including hybrid gyms", () => {
   ];
   assert.deepEqual(rows.filter(g => matchesGymType(g, "hyrox") && matchesDayPassBudget(g, "AUD", 15)).map(g => g.id), [1]);
 });
+
+test("weekly/monthly pass filters never use daily prices or compare currencies", async () => {
+  const { getPassCurrencies, matchesPassBudget } = await import("../lib/dayPassPrice.ts");
+  const rows = [
+    { id: 1, currency: "BZD", dayPassPrice: 25, weekPassPrice: 75, monthPassPrice: 250 },
+    { id: 2, currency: "BZD", dayPassPrice: 15, weekPassPrice: 60 },
+    { id: 3, currency: "USD", dayPassPrice: 25, monthPassPrice: 100 },
+    { id: 4, currency: "BZD", monthPassPrice: 0 },
+  ];
+  assert.deepEqual(getPassCurrencies(rows, "month"), ["BZD", "USD"]);
+  assert.deepEqual(rows.filter(g => matchesPassBudget(g, "month", "BZD", 250)).map(g => g.id), [1]);
+  assert.deepEqual(rows.filter(g => matchesPassBudget(g, "week", "BZD", 65)).map(g => g.id), [2]);
+  assert.deepEqual(rows.filter(g => matchesPassBudget(g, "month", "BZD", null)).map(g => g.id), [1]);
+  assert.equal(matchesPassBudget(rows[0], "month", "BZD", 249), false);
+});

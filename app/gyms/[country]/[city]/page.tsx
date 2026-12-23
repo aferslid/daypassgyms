@@ -37,6 +37,7 @@ type Gym = {
   photo_url: string | null;
   day_pass_price: number | null;
   week_pass_price: number | null;
+  month_pass_price: number | null;
   day_pass_note: string | null;
   currency: string | null;
   shower: boolean | null;
@@ -411,7 +412,7 @@ async function fetchCityGymsUncached(
   if (!countryCode) return [];
 
   const fields =
-    "id, name, type, secondary_types, description, country, city, state_code, photo_url, day_pass_price, week_pass_price, day_pass_note, currency, shower, free_trial";
+    "id, name, type, secondary_types, description, country, city, state_code, photo_url, day_pass_price, week_pass_price, month_pass_price, day_pass_note, currency, shower, free_trial";
 
   const cityRows = await fetchCountryCities(countryCode);
 
@@ -817,7 +818,7 @@ const relatedCities = Array.from(
             id: gym.id, name: gym.name, city: gym.city, type: gym.type,
             secondary_types: gym.secondary_types, description: gym.description,
             priceLabel: formatPrice(gym), showerLabel: formatShower(gym),
-            dayPassPrice: gym.day_pass_price, currency: gym.currency,
+            dayPassPrice: gym.day_pass_price, weekPassPrice: gym.week_pass_price, monthPassPrice: gym.month_pass_price, currency: gym.currency,
           }))}
           priceFilter
           emptyMessage="No gyms found yet for this city."
