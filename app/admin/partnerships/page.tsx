@@ -61,6 +61,9 @@ export default async function AdminPartnershipsPage({ searchParams }: { searchPa
     if (error) throw new Error("Could not load partnership counts.");
     return { status: s, count: count ?? 0 };
   }));
+  const directory = await supabaseAdmin.from("spots").select("id", { count: "exact", head: true });
+  if (directory.error || directory.count === null) throw new Error("Could not load directory count.");
+  const untracked = Math.max(0, directory.count - totals.reduce((sum, item) => sum + item.count, 0));
   let rows: Row[] = [];
   let total = 0;
   if (search) {
@@ -92,10 +95,11 @@ export default async function AdminPartnershipsPage({ searchParams }: { searchPa
     <main className="min-h-screen bg-[#F7F7F5] p-6 text-[#111] md:p-10">
       <div className="mx-auto max-w-7xl">
         <header className="flex flex-wrap items-end justify-between gap-4"><div><h1 className="text-4xl font-black tracking-tight">Partnerships</h1><p className="mt-2 text-sm text-[#555]">Private outreach status and follow-up notes.</p></div><AdminNav /></header>
-        <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+        <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+          <section className="rounded-xl border border-[#E3E3DD] bg-white p-4"><p className="text-sm font-bold text-[#555]">Not tracked / unknown</p><p className="mt-2 text-3xl font-black tabular-nums">{untracked.toLocaleString("en-GB")}</p></section>
           {totals.map(item => <Link key={item.status} href={`/admin/partnerships?status=${item.status}`} className={`rounded-xl border bg-white p-4 ${!search && status === item.status ? "border-[#657B00]" : "border-[#E3E3DD]"}`}><p className="text-sm font-bold text-[#555]">{labels[item.status]}</p><p className="mt-2 text-3xl font-black tabular-nums">{item.count}</p></Link>)}
         </div>
-        <p className="mt-3 text-xs text-[#555]">Counts are tracked gym listings, not unique emails (a chain can cover several listings). Untracked gyms have an unknown historical status, not an assumed “not requested”.</p>
+        <p className="mt-3 text-xs text-[#555]">Counts are tracked gym listings, not unique emails (a chain can cover several listings). “Not requested” is an explicitly recorded status. “Not tracked / unknown” means no partnership record exists yet; check outreach history before contacting these gyms.</p>
         <form action="/admin/partnerships" method="get" className="mt-6 flex flex-wrap items-end gap-3 rounded-xl border bg-white p-4">
           <label className="min-w-[220px] flex-1 text-sm font-bold">Find any gym<input name="q" maxLength={120} defaultValue={search} placeholder="Gym name or ID" className={`mt-1 block w-full ${control}`} /></label>
           <button className="min-h-10 rounded-lg bg-[#C8F135] px-5 text-sm font-extrabold">Search</button>
