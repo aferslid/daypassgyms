@@ -100,7 +100,7 @@ export function GymFeatures({ gym }: { gym: Features }) {
         <FeatureTile label="Wi-Fi" value={gym.wifi} icon={<FaWifi />} />
         <FeatureTile label="Swimming pool" value={gym.pool} icon={<FaSwimmingPool />} />
       </div>
-      <p className="mt-5 border-t border-[#E8E8E4] pt-4 text-xs leading-relaxed text-[#666]">Not confirmed means the information has not been verified. Confirm facilities with the gym before visiting.</p>
+      <p className="mt-5 border-t border-[#E8E8E4] pt-4 text-xs leading-relaxed text-[#666]">Not confirmed means the information has not been verified. Lockers may require your own padlock, key deposit or an extra fee. <Link href="/faq#facilities" className="font-bold text-[#657B00] underline">About facility information</Link>.</p>
     </section>
   );
 }
@@ -139,7 +139,7 @@ function GymPricing({ gym, dayPassLabel, isFreeTrialOnly }: { gym: VisitGym; day
       <div className="mt-5 border-t border-[#E8E8E4] pt-4">
         {gym.day_pass_note?.trim() && gym.day_pass_note !== "Free trial only" && (hasDay || weekKnown || noDayPass(gym)) && <p className="mb-3 text-sm leading-relaxed text-[#555]">{gym.day_pass_note}</p>}
         {verified && !Number.isNaN(verified.getTime()) && <p className="text-xs font-bold text-[#555]">Price last verified {verified.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" })}</p>}
-        <p className="mt-1 text-xs leading-relaxed text-[#666]">Prices and access conditions may change. Confirm the current offer and visitor eligibility before training.</p>
+        <p className="mt-1 text-xs leading-relaxed text-[#666]">Prices and access conditions may change. Confirm the current offer and visitor eligibility before training. <Link href="/faq#passes" className="font-bold text-[#657B00] underline">How visitor passes work</Link>.</p>
       </div>
     </section>
   );
