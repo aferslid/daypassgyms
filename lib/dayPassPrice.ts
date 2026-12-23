@@ -35,3 +35,16 @@ export function matchesDayPassBudget(gym: DayPassPrice, currency: string, maximu
   const known = getKnownDayPass(gym);
   return known !== null && known.currency === currency && known.price <= maximum;
 }
+
+export type PassPeriod = "day" | "week" | "month";
+export type PeriodPassPrices = DayPassPrice & { weekPassPrice?: number | null; monthPassPrice?: number | null };
+export function passForPeriod(gym: PeriodPassPrices, period: PassPeriod): DayPassPrice {
+  return { currency: gym.currency, dayPassPrice: period === "day" ? gym.dayPassPrice : period === "week" ? gym.weekPassPrice : gym.monthPassPrice };
+}
+export function getPassCurrencies(gyms: readonly PeriodPassPrices[], period: PassPeriod): string[] {
+  return getDayPassCurrencies(gyms.map(gym => passForPeriod(gym, period)));
+}
+export function matchesPassBudget(gym: PeriodPassPrices, period: PassPeriod, currency: string, maximum: number | null): boolean {
+  const known = getKnownDayPass(passForPeriod(gym, period));
+  return known !== null && known.currency === currency && (maximum === null || known.price <= maximum);
+}
