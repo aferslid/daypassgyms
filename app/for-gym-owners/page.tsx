@@ -102,6 +102,26 @@ export default function GymOwnersPage() {
             </div>
           ))}
         </div>
+
+        <div className="mt-8 flex flex-col gap-6 rounded-[20px] border border-[#D9E5B1] bg-white p-6 md:flex-row md:items-center md:justify-between md:p-8">
+          <div className="max-w-2xl">
+            <h2 className="text-[24px] font-extrabold tracking-[-0.7px] text-[#0C0C0C]">
+              Already selling visitor passes online?
+            </h2>
+            <p className="mt-2 text-[15px] leading-7 text-[#555]">
+              Let&apos;s explore a referral pilot for your gym or chain using a booking link
+              or referral code. Your gym keeps control of booking and payment.
+              We&apos;ll discuss how to measure referred bookings and agree on any
+              commercial terms before starting. Your regular listing remains free.
+            </p>
+          </div>
+          <a
+            href="mailto:contact@daypassgyms.com?subject=Gym%20referral%20pilot"
+            className="inline-flex shrink-0 self-start rounded-[10px] bg-[#C8F135] px-5 py-3 text-center text-[14px] font-bold text-[#0C0C0C] transition hover:opacity-90 md:self-center"
+          >
+            Discuss a referral pilot
+          </a>
+        </div>
       </section>
 
       {/* CTA */}
