@@ -40,6 +40,7 @@ type Gym = {
   month_pass_price: number | null;
   day_pass_note: string | null;
   currency: string | null;
+  price_verified_at: string | null;
   shower: boolean | null;
   free_trial: boolean | null;
 };
@@ -225,11 +226,13 @@ const CITY_LOCAL_GUIDANCE: Record<string, { lang: string; text: string }> = {
   },
 };
 
-function getCityPriceRanges(gyms: Gym[]) {
+type PassPriceField = "day_pass_price" | "week_pass_price" | "month_pass_price";
+
+function getCityPriceRanges(gyms: Gym[], field: PassPriceField = "day_pass_price") {
   const pricesByCurrency = new Map<string, number[]>();
 
   for (const gym of gyms) {
-    const price = Number(gym.day_pass_price);
+    const price = Number(gym[field]);
     const currency = gym.currency?.trim().toUpperCase();
 
     if (!Number.isFinite(price) || price <= 0 || !currency) {
@@ -258,6 +261,33 @@ function getCityPriceRanges(gyms: Gym[]) {
       count: sorted.length,
     };
   });
+}
+
+const CITY_PASS_PERIODS: { field: PassPriceField; label: string }[] = [
+  { field: "day_pass_price", label: "Day pass" },
+  { field: "week_pass_price", label: "Week pass" },
+  { field: "month_pass_price", label: "Month pass" },
+];
+
+function getCityPassComparison(gyms: Gym[]) {
+  return CITY_PASS_PERIODS.flatMap(({ field, label }) =>
+    getCityPriceRanges(gyms, field)
+      .filter(({ currency }) => /^[A-Z]{3}$/.test(currency))
+      .sort((a, b) => b.count - a.count || a.currency.localeCompare(b.currency))
+      .map((range) => {
+        const lowest = gyms.filter((gym) =>
+          gym.currency?.trim().toUpperCase() === range.currency &&
+          Number(gym[field]) === range.min
+        );
+        return {
+          ...range,
+          field,
+          label,
+          lowestGym: lowest[0],
+          tiedCount: lowest.length - 1,
+        };
+      })
+  );
 }
 
 function getCityMetadataCopy(
@@ -412,7 +442,7 @@ async function fetchCityGymsUncached(
   if (!countryCode) return [];
 
   const fields =
-    "id, name, type, secondary_types, description, country, city, state_code, photo_url, day_pass_price, week_pass_price, month_pass_price, day_pass_note, currency, shower, free_trial";
+    "id, name, type, secondary_types, description, country, city, state_code, photo_url, day_pass_price, week_pass_price, month_pass_price, day_pass_note, currency, price_verified_at, shower, free_trial";
 
   const cityRows = await fetchCountryCities(countryCode);
 
@@ -635,6 +665,7 @@ const breadcrumbStructuredData = {
   };
 
 const priceRanges = getCityPriceRanges(gyms);
+const passComparison = getCityPassComparison(gyms);
 
 const freeTrialCount = gyms.filter(
   (gym) => gym.free_trial === true
@@ -812,6 +843,52 @@ const relatedCities = Array.from(
             {(gyms || []).length > 1 ? "s" : ""} with day-pass or short-term access information.
           </p>
         </div>
+
+        {passComparison.length > 0 && (
+          <section aria-labelledby="visitor-pass-prices" className="mb-6 rounded-[14px] border border-[#E4E4E1] bg-white p-4 md:p-5">
+            <h3 id="visitor-pass-prices" className="text-[17px] font-extrabold tracking-[-0.3px] text-[#111]">
+              Compare visitor pass prices in {cityName}
+            </h3>
+            <div className="mt-3 overflow-x-auto">
+              <table className="w-full table-fixed text-left text-[12px] leading-relaxed text-[#333] md:text-[14px]">
+                <thead className="border-b border-[#E4E4E1] text-[#555]">
+                  <tr>
+                    <th scope="col" className="w-[28%] pb-2 pr-2 font-semibold">Pass</th>
+                    <th scope="col" className="w-[33%] pb-2 pr-2 font-semibold">Listed prices</th>
+                    <th scope="col" className="pb-2 font-semibold">Lowest listed price at</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#EEE]">
+                  {passComparison.map((range) => (
+                    <tr key={`${range.field}-${range.currency}`}>
+                      <th scope="row" className="py-3 pr-2 align-top font-bold text-[#111]">
+                        {range.label}
+                        <span className="block font-normal text-[#555]">{range.count} {range.count === 1 ? "gym" : "gyms"}</span>
+                      </th>
+                      <td className="py-3 pr-2 align-top font-bold tabular-nums text-[#111]">
+                        {formatAmount(range.min)}{range.min !== range.max ? `–${formatAmount(range.max)}` : ""} {range.currency}
+                      </td>
+                      <td className="break-words py-3 align-top">
+                        {range.lowestGym && (
+                          <>
+                            <Link href={`/gym/${slugify(range.lowestGym.name)}-${range.lowestGym.id}`} className="font-semibold text-[#35441B] underline decoration-[#A9B97A] underline-offset-2 hover:text-[#111]">
+                              {range.lowestGym.name}
+                            </Link>
+                            {range.tiedCount > 0 && <span className="block text-[#555]">+{range.tiedCount} at the same price</span>}
+                            {range.lowestGym.price_verified_at && (
+                              <span className="block text-[11px] text-[#555]">Price record checked <time dateTime={range.lowestGym.price_verified_at}>{range.lowestGym.price_verified_at}</time></span>
+                            )}
+                          </>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="mt-2 text-[12px] text-[#555]">Only known paid pass prices are included. Free trials and unknown prices are excluded. Check each gym for access conditions and any additional fees.</p>
+          </section>
+        )}
 
         <GymListingGrid
           gyms={gyms.map((gym) => ({
