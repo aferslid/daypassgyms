@@ -7,6 +7,8 @@ export type Chain = {
   prefixes: string[];
   intro: string;
   excludedCountries?: string[];
+  allowedCountries?: string[];
+  requireRecordedChain?: boolean;
 };
 
 // A deliberately small allowlist. Add brands only after checking name matches.
@@ -69,6 +71,119 @@ export const CHAINS: Chain[] = [
     prefixes: ["crunch-fitness"],
     intro: "Find Crunch Fitness clubs with a recorded single-visit price or introductory offer. Check the individual location for guest access and any applicable conditions.",
   },
+  {
+    slug: "fitness24seven",
+    name: "Fitness24Seven",
+    patterns: ["Fitness24Seven%"],
+    prefixes: ["fitness24seven"],
+    intro: "Compare the single-visit and weekly visitor offers recorded for Fitness24Seven. Availability varies by country; check the local club's pass and access conditions.",
+    requireRecordedChain: true,
+  },
+  {
+    slug: "puregym",
+    name: "PureGym",
+    patterns: ["PureGym%"],
+    prefixes: ["puregym"],
+    intro: "Compare recorded PureGym visitor prices in the listed countries. Check the individual club before visiting for purchase instructions and access conditions.",
+    requireRecordedChain: true,
+  },
+  {
+    slug: "vivagym",
+    name: "VivaGym",
+    patterns: ["VivaGym%"],
+    prefixes: ["vivagym"],
+    intro: "Find VivaGym clubs with recorded day passes, short stays or introductory offers in our directory. Check each local listing for eligibility.",
+    requireRecordedChain: true,
+  },
+  {
+    slug: "well-fitness",
+    name: "Well Fitness",
+    patterns: ["Well Fitness%"],
+    prefixes: ["well-fitness"],
+    intro: "Browse listed Well Fitness clubs in Poland and compare their recorded visitor prices and local access details.",
+    requireRecordedChain: true,
+  },
+  {
+    slug: "fitness-park",
+    name: "Fitness Park",
+    patterns: ["Fitness Park%"],
+    prefixes: ["fitness-park"],
+    intro: "Compare Fitness Park single-visit offers across the listed countries and territories, in their local currencies. Check the individual club for visit requirements.",
+    requireRecordedChain: true,
+  },
+  {
+    slug: "jetts",
+    name: "Jetts",
+    patterns: ["Jetts%"],
+    prefixes: ["jetts"],
+    intro: "Find Jetts day-pass and short-stay options in the countries covered by our directory. Check local club information before visiting.",
+    requireRecordedChain: true,
+  },
+  {
+    slug: "club-lime",
+    name: "Club Lime",
+    patterns: ["Club Lime%"],
+    prefixes: ["club-lime"],
+    intro: "Compare the recorded day, week and short-term monthly passes at Club Lime locations in Australia.",
+    requireRecordedChain: true,
+  },
+  {
+    slug: "form-factory",
+    name: "Form Factory",
+    patterns: ["Form Factory%"],
+    prefixes: ["form-factory"],
+    intro: "Compare recorded Form Factory day-pass prices and introductory offers across the clubs listed in Czechia and Slovakia.",
+    requireRecordedChain: true,
+  },
+  {
+    slug: "just-gym",
+    name: "Just GYM",
+    patterns: ["Just GYM%"],
+    prefixes: ["just-gym"],
+    intro: "Find listed Just GYM locations in Poland and compare their recorded visitor pass prices.",
+    requireRecordedChain: true,
+  },
+  {
+    slug: "feel24",
+    name: "Feel24",
+    patterns: ["Feel24%"],
+    prefixes: ["feel24"],
+    intro: "Compare recorded Feel24 day-pass prices at the Norwegian gyms listed in our directory. Check the individual location for entry details.",
+    // Existing Norwegian listings use the official feel24.no website but have no chain tag.
+    allowedCountries: ["NO"],
+  },
+  {
+    slug: "virgin-active",
+    name: "Virgin Active",
+    patterns: ["Virgin Active%"],
+    prefixes: ["virgin-active"],
+    intro: "Browse listed Virgin Active clubs and compare their recorded visitor prices. Local access conditions vary.",
+    requireRecordedChain: true,
+  },
+  {
+    slug: "fit4less",
+    name: "Fit4Less",
+    patterns: ["Fit4Less%"],
+    prefixes: ["fit4less"],
+    intro: "Compare recorded single-visit prices at Fit4Less clubs in Canada and check the local listing before visiting.",
+    requireRecordedChain: true,
+  },
+  {
+    slug: "gyms4you",
+    name: "Gyms4you",
+    patterns: ["Gyms4you%"],
+    prefixes: ["gyms4you"],
+    intro: "Find listed Gyms4you locations in Croatia and compare their recorded day passes. Check the local club's visitor access conditions.",
+    requireRecordedChain: true,
+  },
+  {
+    slug: "gymnation",
+    name: "GymNation",
+    patterns: ["GymNation%"],
+    prefixes: ["gymnation"],
+    intro: "Compare reported GymNation visitor prices in the countries covered by our directory, including club-specific access conditions.",
+    requireRecordedChain: true,
+  },
 ];
 
 export function getChain(slug: string): Chain | undefined {
@@ -84,7 +199,8 @@ export function getChainForGym(
   const countryCode = (country || "").toUpperCase();
 
   const allowed = CHAINS.filter(
-    (chain) => !chain.excludedCountries?.includes(countryCode)
+    (chain) => !chain.excludedCountries?.includes(countryCode) &&
+      (!chain.allowedCountries || chain.allowedCountries.includes(countryCode))
   );
 
   const byName = allowed.find((chain) =>
@@ -107,5 +223,5 @@ export function getChainForGym(
     return byChain;
   }
 
-  return byName;
+  return byName?.requireRecordedChain ? undefined : byName;
 }

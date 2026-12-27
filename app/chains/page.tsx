@@ -32,7 +32,7 @@ export default function ChainsPage() {
             <Link href="/gyms" className="text-sm font-bold text-[#333] hover:underline">Browse by country →</Link>
           </div>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {CHAINS.map((chain) => (
+            {[...CHAINS].sort((a, b) => a.name.localeCompare(b.name)).map((chain) => (
               <Link key={chain.slug} href={`/chains/${chain.slug}`} className="rounded-2xl border border-[#DDDDD6] bg-white p-6 text-[#0C0C0C] transition hover:border-[#92988C]">
                 <h3 className="text-xl font-extrabold">{chain.name}</h3>
                 <p className="mt-3 text-sm leading-relaxed text-[#555]">{chain.intro}</p>

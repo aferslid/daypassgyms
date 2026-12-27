@@ -1,7 +1,7 @@
 import { unstable_cache } from "next/cache";
 import { supabase } from "@/lib/supabase";
 import { getChain, getChainForGym } from "@/lib/chains";
-import { weekPrice } from "@/lib/visitorPass";
+import { monthPrice, weekPrice } from "@/lib/visitorPass";
 
 export type ChainGym = {
   id: number;
@@ -12,6 +12,7 @@ export type ChainGym = {
   state_code: string | null;
   day_pass_price: number | string | null;
   week_pass_price: number | string | null;
+  month_pass_price: number | string | null;
   day_pass_note: string | null;
   currency: string | null;
   free_trial: boolean | null;
@@ -32,7 +33,7 @@ async function fetchChainGyms(slug: string): Promise<ChainGym[]> {
   const rows: ChainGym[] = [];
   for (let from = 0; ; from += pageSize) {
     let query = supabase.from("spots").select(
-      "id,name,chain,country,country_full,city,state_code,day_pass_price,week_pass_price,day_pass_note,currency,free_trial,price_verified_at"
+      "id,name,chain,country,country_full,city,state_code,day_pass_price,week_pass_price,month_pass_price,day_pass_note,currency,free_trial,price_verified_at"
     );
     const chainNames =
       chain.slug === "basic-fit"
@@ -53,12 +54,12 @@ async function fetchChainGyms(slug: string): Promise<ChainGym[]> {
   }
   return rows.filter((gym) =>
     getChainForGym(gym.name, gym.country, gym.chain)?.slug === slug &&
-    (paidPrice(gym) !== null || weekPrice(gym) !== null || gym.free_trial === true)
+    (paidPrice(gym) !== null || weekPrice(gym) !== null || monthPrice(gym) !== null || gym.free_trial === true)
   );
 }
 
 // Arguments are part of the cache key; each chain is cached independently.
-export const getChainGyms = unstable_cache(fetchChainGyms, ["chain-gyms-v3"], {
+export const getChainGyms = unstable_cache(fetchChainGyms, ["chain-gyms-v4"], {
   revalidate: 86400,
   tags: ["chain-gyms"],
 });
