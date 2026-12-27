@@ -210,7 +210,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     });
 
     const countryName =
-      gym.country_full || getCountryName(gym.country);
+      gym.country?.toUpperCase() === "TR"
+        ? getCountryName(gym.country)
+        : gym.country_full || getCountryName(gym.country);
 
     if (countryName) {
       countries.add(slugify(countryName));
