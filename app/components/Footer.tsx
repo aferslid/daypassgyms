@@ -68,7 +68,9 @@ export default function Footer() {
                   Partnerships
                 </Link>
 
-                <Link href="/suggest" className="block hover:text-black">
+                <Link href="/chat-privacy" className="block hover:text-black">Chat privacy</Link>
+
+              <Link href="/suggest" className="block hover:text-black">
                   Suggest a gym
                 </Link>
             </div>
