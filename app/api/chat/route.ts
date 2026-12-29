@@ -1,6 +1,6 @@
 import { NextRequest } from "next/server";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
-import { chatHash,chatJson,chatRateKey,chatToken,newChatToken,readChatBody,safePath,sameOrigin,setChatCookie,validEmail,UUID,MAX_MESSAGE } from "@/lib/visitorChat";
+import { activateChatToken,hasChatHistory,chatHash,chatJson,chatRateKey,chatToken,newChatToken,readChatBody,safePath,sameOrigin,setChatCookie,validEmail,UUID,MAX_MESSAGE } from "@/lib/visitorChat";
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
 const recent = () => new Date(Date.now()-30*86400000).toISOString();
@@ -14,6 +14,7 @@ export async function GET(request:NextRequest) {
   try {
     const token=chatToken(request);
     if (!token) return setChatCookie(chatJson({messages:[],status:"open"}),newChatToken());
+    if (!hasChatHistory(token)) return chatJson({messages:[],status:"open"});
     return chatJson(await snapshot(token));
   } catch {return chatJson({error:"Chat unavailable. Please try again later."},503);}
 }
@@ -25,6 +26,7 @@ export async function POST(request:NextRequest) {
   const token=chatToken(request);
   if(!token)return chatJson({error:"Please reopen the chat and try again."},409);
   if (body.action==="delete") {
+    if (!hasChatHistory(token)) return setChatCookie(chatJson({messages:[],status:"open"}),newChatToken());
     const {error}=await supabaseAdmin.from("visitor_chat_threads").delete().eq("token_hash",chatHash(token));
     if(error)return chatJson({error:"Could not delete the conversation"},503);
     return setChatCookie(chatJson({messages:[],status:"open"}),newChatToken());
@@ -38,6 +40,6 @@ export async function POST(request:NextRequest) {
     if(data==="limited")return chatJson({error:"Too many messages. Please try again in a few minutes."},429);
     if(data==="full")return chatJson({error:"This conversation is full. Delete it to start a new one."},409);
     if(data!=="ok")return chatJson({error:"Invalid message"},400);
-    return setChatCookie(chatJson(await snapshot(token)),token);
+    return setChatCookie(chatJson(await snapshot(token)),activateChatToken(token));
   } catch{return chatJson({error:"Could not send right now. Please try again."},503);}
 }

@@ -15,17 +15,20 @@ function mac(input: string) {
 }
 export function newChatToken() {
   const token = randomBytes(32).toString("base64url");
-  return `${token}.${mac(`token:${token}`)}`;
+  return signedToken("p",token);
 }
+function signedToken(stage: "p"|"a",token:string) { return `${stage}.${token}.${mac(`token:${stage}:${token}`)}`; }
+export function activateChatToken(cookie:string) {return signedToken("a",cookie.split(".")[1]);}
+export function hasChatHistory(cookie:string) {return cookie.startsWith("a.");}
 export function chatToken(request: NextRequest) {
   const cookie = request.cookies.get(CHAT_COOKIE)?.value;
-  if (!cookie || cookie.length !== 108) return null;
-  const [token, sig] = cookie.split(".");
-  if (!tokenRegex.test(token) || !/^[0-9a-f]{64}$/.test(sig ?? "")) return null;
-  try { return timingSafeEqual(Buffer.from(sig), Buffer.from(mac(`token:${token}`))) ? cookie : null; }
+  if (!cookie || cookie.length !== 110) return null;
+  const [stage, token, sig] = cookie.split(".");
+  if ((stage!=="p" && stage!=="a") || !tokenRegex.test(token) || !/^[0-9a-f]{64}$/.test(sig ?? "")) return null;
+  try { return timingSafeEqual(Buffer.from(sig), Buffer.from(mac(`token:${stage}:${token}`))) ? cookie : null; }
   catch { return null; }
 }
-export function chatHash(cookie: string) { return createHash("sha256").update(cookie.split(".")[0]).digest("hex"); }
+export function chatHash(cookie: string) { return createHash("sha256").update(cookie.split(".")[1]).digest("hex"); }
 export function chatRateKey(request: NextRequest) {
   // Vercel supplies this header at its trusted edge. Never store the raw IP.
   const raw = request.headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim() ?? "";
