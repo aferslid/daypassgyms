@@ -209,10 +209,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.7,
     });
 
-    const countryName =
-      gym.country?.toUpperCase() === "TR"
-        ? getCountryName(gym.country)
-        : gym.country_full || getCountryName(gym.country);
+    // Country codes define the canonical route, not historical display labels.
+    const countryName = getCountryName(gym.country) || gym.country_full;
 
     if (countryName) {
       countries.add(slugify(countryName));

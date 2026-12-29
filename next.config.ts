@@ -4,6 +4,11 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       {
+        source: "/gyms/czech-republic/:path*",
+        destination: "/gyms/czechia/:path*",
+        permanent: true,
+      },
+      {
         source: "/gyms/united-arab-emirates/jeddah",
         destination: "/gyms/saudi-arabia/jeddah",
         permanent: true,
