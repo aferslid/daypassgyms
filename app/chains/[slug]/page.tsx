@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import Header from "@/app/components/Header";
 import Footer from "@/app/components/Footer";
 import { getChain, CHAINS } from "@/lib/chains";
+import { getChainVisitorPolicies, CHAIN_POLICY_CHECKED_AT } from "@/lib/chainVisitorPolicies";
 import { getChainGyms, paidPrice, type ChainGym } from "@/lib/chainGyms";
 import { slugify } from "@/lib/slugify";
 import { formatPassAmount, monthPrice, weekPrice } from "@/lib/visitorPass";
@@ -84,6 +85,7 @@ export default async function ChainPage({ params }: Props) {
   const gyms = await getChainGyms(slug);
   if (!gyms.length) notFound();
   const groups = groupByCountry(gyms);
+  const visitorPolicies = getChainVisitorPolicies(slug);
   const paidCount = gyms.filter((gym) => paidPrice(gym) !== null).length;
   const weekCount = gyms.filter((gym) => weekPrice(gym) !== null).length;
   const trialCount = gyms.filter((gym) => gym.free_trial === true).length;
@@ -108,6 +110,10 @@ export default async function ChainPage({ params }: Props) {
                 <span className="rounded-lg bg-[#C8F135] px-4 py-2 font-bold text-[#0C0C0C]">{gyms.length} listed gyms</span>
                 <span className="rounded-lg border border-[#444] px-4 py-2 text-white">{groups.length} {groups.length === 1 ? "country" : "countries"}</span>
                 {singleRange && <span className="rounded-lg border border-[#444] px-4 py-2 text-white">Listed prices: {singleRange}</span>}
+              </div>
+              <div className="mt-6 flex flex-wrap gap-3 text-sm font-bold">
+                <a href="#club-locations" className="rounded-lg bg-[#C8F135] px-4 py-3 text-[#0C0C0C] hover:bg-[#D8F671]">Find a club ↓</a>
+                {visitorPolicies.length > 0 && <a href="#visitor-access-rules" className="rounded-lg border border-[#666] px-4 py-3 text-white hover:border-[#C8F135]">Visitor access rules ↓</a>}
               </div>
             </div>
           </div>
@@ -149,7 +155,29 @@ export default async function ChainPage({ params }: Props) {
 
           <p className="mt-3 text-xs leading-relaxed text-[#555]">Counts are by recorded offer and can overlap. Not recorded does not mean unavailable. Taxes, booking requirements and visitor eligibility may vary.</p>
 
-          <h2 className="mt-12 text-2xl font-extrabold">Find {chain.name} gym locations</h2>
+          {visitorPolicies.length > 0 && (
+            <section aria-labelledby="visitor-access-rules" className="mt-12">
+              <h2 id="visitor-access-rules" className="scroll-mt-4 text-2xl font-extrabold">Can you use a {chain.name} pass at more than one club?</h2>
+              <p className="mt-3 max-w-3xl text-sm leading-relaxed text-[#555]">Visitor passes and regular memberships have different access rules. Here are the operator's published visitor conditions by market.</p>
+              <div className="mt-5 grid gap-4 md:grid-cols-2">
+                {visitorPolicies.map((policy) => (
+                  <article key={policy.market} className="rounded-2xl border border-[#DDDDD6] bg-white p-5 md:p-6">
+                    <h3 className="text-sm font-bold text-[#555]">{policy.market}</h3>
+                    <p className="mt-2 text-lg font-extrabold">{policy.access}</p>
+                    <p className="mt-3 text-sm leading-relaxed text-[#444]">{policy.details}</p>
+                    <div className="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-2 text-xs">
+                      <span className="font-bold text-[#555]">Official sources:</span>
+                      {policy.sources.map(([label, url]) => (
+                        <a key={url} href={url} target="_blank" rel="noopener noreferrer" className="font-semibold text-[#354616] underline underline-offset-2 hover:text-[#0C0C0C]">{label} ↗</a>
+                      ))}
+                    </div>
+                  </article>
+                ))}
+              </div>
+              <p className="mt-3 text-xs leading-relaxed text-[#555]">Last checked: {CHAIN_POLICY_CHECKED_AT}. Only the markets above are covered by these rules; confirm current conditions before paying.</p>
+            </section>
+          )}
+          <h2 id="club-locations" className="mt-12 scroll-mt-4 text-2xl font-extrabold">Find {chain.name} gym locations</h2>
           <p className="mt-2 text-sm text-[#555]">Expand a country and open a gym to see its local access conditions, facilities and source links.</p>
           <div className="mt-6 space-y-4">
             {groups.map((group) => (
@@ -171,6 +199,7 @@ export default async function ChainPage({ params }: Props) {
                           {gym.free_trial === true && <p className="text-[#555]">Free trial listed</p>}
                         </div>
                         {gym.price_verified_at && <p className="mt-2 text-xs text-[#666]">Price / offer last checked: {gym.price_verified_at.slice(0, 10)}</p>}
+                        <p className="mt-3 text-sm font-bold text-[#354616]">View gym &amp; access details →</p>
                       </Link>
                     );
                   })}
@@ -208,6 +237,12 @@ export default async function ChainPage({ params }: Props) {
                     : "No free-trial offer is currently recorded in these listings. This does not establish that the chain has no free trials."}
                 </p>
               </div>
+              {visitorPolicies.length === 0 && (
+                <div className="py-4">
+                  <h3 className="font-bold">Can I use a visitor pass at more than one club?</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-[#555]">Multi-club visitor access is not confirmed here. Check whether a pass includes other locations before buying; member network access does not automatically apply to visitors.</p>
+                </div>
+              )}
               <div className="pt-4">
                 <h3 className="font-bold">Can I visit outside staffed hours?</h3>
                 <p className="mt-2 text-sm leading-relaxed text-[#555]">Do not assume 24-hour member access also applies to visitors. Check each location's access instructions, staffed hours and available booking options before you go.</p>

@@ -3,6 +3,7 @@ import Link from "next/link";
 import Header from "@/app/components/Header";
 import Footer from "@/app/components/Footer";
 import { CHAINS } from "@/lib/chains";
+import { getChainVisitorPolicies } from "@/lib/chainVisitorPolicies";
 
 export const revalidate = 86400;
 
@@ -36,7 +37,7 @@ export default function ChainsPage() {
               <Link key={chain.slug} href={`/chains/${chain.slug}`} className="rounded-2xl border border-[#DDDDD6] bg-white p-6 text-[#0C0C0C] transition hover:border-[#92988C]">
                 <h3 className="text-xl font-extrabold">{chain.name}</h3>
                 <p className="mt-3 text-sm leading-relaxed text-[#555]">{chain.intro}</p>
-                <p className="mt-5 text-sm font-bold">Compare day-pass prices →</p>
+                <p className="mt-5 text-sm font-bold">{getChainVisitorPolicies(chain.slug).length > 0 ? "Compare prices & visitor access →" : "Compare day-pass prices →"}</p>
               </Link>
             ))}
           </div>
