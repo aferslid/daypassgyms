@@ -158,13 +158,24 @@ export default async function ChainPage({ params }: Props) {
           {visitorPolicies.length > 0 && (
             <section aria-labelledby="visitor-access-rules" className="mt-12">
               <h2 id="visitor-access-rules" className="scroll-mt-4 text-2xl font-extrabold">Can you use a {chain.name} pass at more than one club?</h2>
-              <p className="mt-3 max-w-3xl text-sm leading-relaxed text-[#555]">Visitor passes and regular memberships have different access rules. Here are the operator's published visitor conditions by market.</p>
+              <p className="mt-3 max-w-3xl text-sm leading-relaxed text-[#555]">Visitor passes and regular memberships have different access rules. Compare published visitor and membership access rules by market, plus dated local offers where available.</p>
               <div className="mt-5 grid gap-4 md:grid-cols-2">
                 {visitorPolicies.map((policy) => (
                   <article key={policy.market} className="rounded-2xl border border-[#DDDDD6] bg-white p-5 md:p-6">
                     <h3 className="text-sm font-bold text-[#555]">{policy.market}</h3>
                     <p className="mt-2 text-lg font-extrabold">{policy.access}</p>
                     <p className="mt-3 text-sm leading-relaxed text-[#444]">{policy.details}</p>
+                    {policy.examples && (
+                      <div className="mt-4 space-y-3 rounded-xl bg-[#F1F1EC] p-4">
+                        <p className="text-sm font-bold">Previously confirmed local offers</p>
+                        {policy.examples.map((example) => (
+                          <div key={example.href}>
+                            <Link href={example.href} className="text-sm font-bold text-[#354616] underline underline-offset-2">{example.label} →</Link>
+                            <p className="mt-1 text-xs leading-relaxed text-[#444]">{example.text}</p>
+                          </div>
+                        ))}
+                      </div>
+                    )}
                     <div className="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-2 text-xs">
                       <span className="font-bold text-[#555]">Official sources:</span>
                       {policy.sources.map(([label, url]) => (
@@ -174,7 +185,7 @@ export default async function ChainPage({ params }: Props) {
                   </article>
                 ))}
               </div>
-              <p className="mt-3 text-xs leading-relaxed text-[#555]">Last checked: {CHAIN_POLICY_CHECKED_AT}. Only the markets above are covered by these rules; confirm current conditions before paying.</p>
+              <p className="mt-3 text-xs leading-relaxed text-[#555]">Official sources last checked: {CHAIN_POLICY_CHECKED_AT}. Local quotes retain their original dates; confirm current prices and conditions before paying.</p>
             </section>
           )}
           <h2 id="club-locations" className="mt-12 scroll-mt-4 text-2xl font-extrabold">Find {chain.name} gym locations</h2>
