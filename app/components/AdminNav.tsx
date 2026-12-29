@@ -33,6 +33,7 @@ export default function AdminNav() {
       <Link href="/admin/analytics" className="rounded-lg border bg-white px-4 py-2 text-sm font-bold hover:bg-[#F2F2F0]">Google traffic</Link>
       <Link href="/admin/partnerships" className="rounded-lg border bg-white px-4 py-2 text-sm font-bold hover:bg-[#F2F2F0]">Partnerships</Link>
       <Link href="/admin/chat" className="rounded-lg border bg-white px-4 py-2 text-sm font-bold hover:bg-[#F2F2F0]">Visitor chat</Link>
+      <Link href="/admin/instagram" className="rounded-lg border bg-white px-4 py-2 text-sm font-bold hover:bg-[#F2F2F0]">Instagram studio</Link>
     </nav>
   );
 }
