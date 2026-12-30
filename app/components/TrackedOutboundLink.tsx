@@ -1,6 +1,8 @@
 "use client";
 
 import { ReactNode } from "react";
+import { sendGAEvent } from "@next/third-parties/google";
+import { GYM_WEBSITE_CLICK_EVENT } from "@/lib/partnerTraffic";
 
 type EventType = "google_maps" | "website" | "instagram" | "phone" | "facebook" | "partner";
 
@@ -41,6 +43,15 @@ export default function TrackedOutboundLink({
   function trackClick() {
     // Match profile views: never record preview deployment activity.
     if (!["www.daypassgyms.com", "daypassgyms.com"].includes(window.location.hostname)) return;
+    // GA4 attributes this event to the tagged session. Keep the existing
+    // Supabase click counter independent, even when GA is unavailable.
+    if (eventType === "website") {
+      try {
+        sendGAEvent("event", GYM_WEBSITE_CLICK_EVENT, {});
+      } catch {
+        // Analytics must not interfere with navigation or the existing tracker.
+      }
+    }
     const visitorId = getVisitorId();
 
     fetch("/api/outbound-click", {
