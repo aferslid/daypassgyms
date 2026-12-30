@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import AdminNav from "@/app/components/AdminNav";
+import PartnerTrackingLinks from "@/app/components/PartnerTrackingLinks";
 import { isAdminSession } from "@/lib/adminSession";
 import { getPartnerTraffic } from "@/lib/googleTraffic";
 import { parsePartnerRange } from "@/lib/partnerTraffic";
@@ -10,7 +11,6 @@ export const runtime = "nodejs";
 
 const number = (value: number) => value.toLocaleString("en-GB");
 const periods = [7, 28, 90] as const;
-const avyxaLink = "https://www.daypassgyms.com/gyms/germany/berlin?utm_source=avyxa&utm_medium=referral&utm_campaign=berlin_pilot";
 
 export default async function PartnerTrafficPage({ searchParams }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
@@ -73,12 +73,7 @@ export default async function PartnerTrafficPage({ searchParams }: {
           </section>
         </> : <p role="status" className="rounded-xl border border-[#E3E3DD] bg-white p-5 text-sm text-[#555]">{result.message}</p>}
 
-        <section className="rounded-xl border border-[#E3E3DD] bg-white p-5">
-          <h2 className="text-lg font-black">Tracking links</h2>
-          <p className="mt-2 text-sm text-[#555]">Use a unique <code>utm_source</code> for each partner, <code>utm_medium=referral</code>, and a descriptive <code>utm_campaign</code>. Every referral with an explicit campaign name is included automatically.</p>
-          <p className="mt-4 text-sm font-bold">AVYXA · Berlin pilot</p>
-          <a href={avyxaLink} target="_blank" rel="noopener noreferrer" className="mt-1 block break-all text-sm text-[#486200] underline">{avyxaLink}</a>
-        </section>
+        <PartnerTrackingLinks />
         <p className="text-xs text-[#555]">Sessions and active users are GA4 measurements, not partner-side link clicks. Gym website clicks count the official-website button event from deployment onward only; they are not bookings or unique conversions. Older periods may include sessions without comparable click data. Ad blockers, consent settings, attribution and reporting delays can affect totals. User counts can overlap between campaigns.</p>
       </div>
     </main>
