@@ -10,6 +10,10 @@ function load(path,overrides={}){
  const mod={exports:{}};new Function('require','exports','module',code)(name=>name==='server-only'?{}:Object.hasOwn(overrides,name)?overrides[name]:require(name),mod.exports,mod);return mod.exports;
 }
 const chat=load('lib/visitorChat.ts');
+const callbacks=[];const deliverCalls=[];
+const nextServer={...require('next/server'),after:fn=>callbacks.push(fn)};
+const notificationMocks={notificationConfig:()=>null,deliverChatNotification:async (...args)=>deliverCalls.push(args)};
+const integrations={'next/server':nextServer,'@/lib/chatNotifications':notificationMocks};
 const url='https://www.daypassgyms.com/api/chat';
 const request=(headers={},body)=>new NextRequest(url,{headers,method:body===undefined?'GET':'POST',...(body===undefined?{}:{body})});
 const token=chat.newChatToken();
@@ -25,9 +29,9 @@ assert.equal(await chat.readChatBody(request({'content-type':'application/json'}
 assert.equal(await chat.readChatBody(request({'content-type':'application/json'},'[]')),null);
 // Guests cannot read an admin inbox or submit a reply. Spy throws if DB touched.
 const neverDB={get from(){throw Error('unauthorized DB access');},get rpc(){throw Error('unauthorized DB access');}};
-const admin=load('app/api/admin/chat/route.ts',{'@/lib/adminSession':{isAdminSession:async()=>false},'@/lib/supabaseAdmin':{supabaseAdmin:neverDB},'@/lib/visitorChat':chat});
+const admin=load('app/api/admin/chat/route.ts',{...integrations,'@/lib/adminSession':{isAdminSession:async()=>false},'@/lib/supabaseAdmin':{supabaseAdmin:neverDB},'@/lib/visitorChat':chat});
 assert.equal((await admin.GET(request())).status,401);assert.equal((await admin.POST(request({'content-type':'application/json'},'{}'))).status,401);
-const guest=load('app/api/chat/route.ts',{'@/lib/supabaseAdmin':{supabaseAdmin:neverDB},'@/lib/visitorChat':chat});
+const guest=load('app/api/chat/route.ts',{...integrations,'@/lib/supabaseAdmin':{supabaseAdmin:neverDB},'@/lib/visitorChat':chat});
 assert.equal((await guest.GET(request({'sec-fetch-site':'cross-site'}))).status,403);
 const pending=await guest.GET(request({cookie:`dpg_chat=${token}`}));assert.equal(pending.status,200);assert.deepEqual(await pending.json(),{messages:[],status:"open"});
 const empty=await guest.GET(request());assert.equal(empty.status,200);assert.deepEqual(await empty.json(),{messages:[],status:'open'});assert.match(empty.headers.get('set-cookie'),/HttpOnly/i);
@@ -37,6 +41,11 @@ const validSend={id:'00000000-0000-4000-8000-000000000001',message:'Hello',email
 let captured;const messages=[{id:validSend.id,sender:'visitor',body:'Hello',at:new Date().toISOString()}];
 const builder={select(fields){assert.equal(fields,'messages,status');return this;},eq(name,value){assert.equal(name,'token_hash');assert.equal(value,chat.chatHash(token));return this;},gte(){return this;},async maybeSingle(){return {data:{messages,status:'open'},error:null}}};
 const db={rpc:async(fn,args)=>{assert.equal(fn,'send_visitor_chat');captured=args;return {data:'ok',error:null}},from:()=>builder};
-const success=load('app/api/chat/route.ts',{'@/lib/supabaseAdmin':{supabaseAdmin:db},'@/lib/visitorChat':chat});
+const success=load('app/api/chat/route.ts',{...integrations,'@/lib/supabaseAdmin':{supabaseAdmin:db},'@/lib/visitorChat':chat});
 const sent=await success.POST(request({origin:'https://www.daypassgyms.com','content-type':'application/json',cookie:`dpg_chat=${token}`},JSON.stringify(validSend)));assert.equal(sent.status,200);assert.deepEqual(await sent.json(),{messages,status:'open'});assert.match(sent.headers.get('set-cookie'),/dpg_chat=a\./);assert.equal(captured.p_page_path,'/gym/test-123');assert.equal(captured.p_email,'a@example.com');assert.equal(captured.p_token_hash,chat.chatHash(token));
+assert.equal(callbacks.length,1);await callbacks[0]();assert.deepEqual(deliverCalls,[[validSend.id,'admin']]);
+const adminSuccess=load('app/api/admin/chat/route.ts',{...integrations,'@/lib/adminSession':{isAdminSession:async()=>true},'@/lib/supabaseAdmin':{supabaseAdmin:{rpc:async(fn,args)=>{assert.equal(fn,'reply_visitor_chat');assert.equal(args.p_message_id,validSend.id);return {data:'ok',error:null}}}},'@/lib/visitorChat':chat});
+const adminRequest=request({origin:'https://www.daypassgyms.com','content-type':'application/json'},JSON.stringify({id:validSend.id,action:'reply',message:'Hi',messageId:validSend.id}));
+assert.equal((await adminSuccess.POST(adminRequest)).status,200);assert.equal(callbacks.length,2);await callbacks[1]();assert.deepEqual(deliverCalls[1],[validSend.id,'visitor']);
 console.log('Visitor chat: token, origin, context, email, body limits, no-cookie and unauthorized-admin tests passed.');
+

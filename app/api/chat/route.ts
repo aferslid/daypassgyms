@@ -1,4 +1,5 @@
-import { NextRequest } from "next/server";
+import { NextRequest, after } from "next/server";
+import { deliverChatNotification } from "@/lib/chatNotifications";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
 import { activateChatToken,hasChatHistory,chatHash,chatJson,chatRateKey,chatToken,newChatToken,readChatBody,safePath,sameOrigin,setChatCookie,validEmail,UUID,MAX_MESSAGE } from "@/lib/visitorChat";
 export const runtime="nodejs";
@@ -40,6 +41,10 @@ export async function POST(request:NextRequest) {
     if(data==="limited")return chatJson({error:"Too many messages. Please try again in a few minutes."},429);
     if(data==="full")return chatJson({error:"This conversation is full. Delete it to start a new one."},409);
     if(data!=="ok")return chatJson({error:"Invalid message"},400);
-    return setChatCookie(chatJson(await snapshot(token)),activateChatToken(token));
+    const response=setChatCookie(chatJson(await snapshot(token)),activateChatToken(token));
+    const messageId=body.id;
+    after(()=>deliverChatNotification(messageId,"admin"));
+    return response;
   } catch{return chatJson({error:"Could not send right now. Please try again."},503);}
 }
+
