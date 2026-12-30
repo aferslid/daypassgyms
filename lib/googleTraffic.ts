@@ -1,5 +1,6 @@
 import "server-only";
 import { createSign } from "node:crypto";
+import { partnerReportRequests, combinePartnerReports, type PartnerGAReport, type PartnerRange } from "@/lib/partnerTraffic";
 
 type MetricRow = { dimensionValues?: { value: string }[]; metricValues?: { value: string }[] };
 type GAReport = { rows?: MetricRow[] };
@@ -176,4 +177,36 @@ export async function getGoogleTraffic() {
     realtimeCache = { data, expires: Date.now() + 30_000 };
   }
   return { ...historicalCache.value, realtime: realtimeCache.data };
+}
+
+type PartnerTrafficResult = Result<ReturnType<typeof combinePartnerReports>>;
+const partnerCache = new Map<string, { expires: number; promise: Promise<PartnerTrafficResult> }>();
+
+// Dedicated, cached GA4 reports; only queried by the authenticated partner admin page.
+export async function getPartnerTraffic(range: PartnerRange): Promise<PartnerTrafficResult> {
+  const property = process.env.GA4_PROPERTY_ID?.trim();
+  const key = JSON.stringify(range);
+  const existing = partnerCache.get(key);
+  if (existing && existing.expires > Date.now()) return existing.promise;
+
+  const promise = safely(Boolean(property && /^\d+$/.test(property)), async c => {
+    const url = "https://analyticsdata.googleapis.com/v1beta/properties/" + property + ":runReport";
+    const requests = partnerReportRequests(range);
+    const [visits, clicks] = await Promise.all([
+      post<PartnerGAReport>(url, requests.visits, c),
+      post<PartnerGAReport>(url, requests.clicks, c),
+    ]);
+    return combinePartnerReports(visits, clicks);
+  });
+  // Bound the cache regardless of the number of custom date ranges selected.
+  if (partnerCache.size >= 24) {
+    const oldest = partnerCache.keys().next().value;
+    if (oldest !== undefined) partnerCache.delete(oldest);
+  }
+  partnerCache.set(key, { expires: Date.now() + 300_000, promise });
+  const result = await promise;
+  if (result.status !== "ready" && partnerCache.get(key)?.promise === promise) {
+    partnerCache.set(key, { expires: Date.now() + 30_000, promise });
+  }
+  return result;
 }
