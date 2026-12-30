@@ -21,10 +21,121 @@ export type BlogPost = {
   readingTime: string;
   metaTitle?: string;
   metaDescription?: string;
+  destinationPath?: string;
   sections: BlogSection[];
 };
 
 export const blogPosts: BlogPost[] = [
+  {
+    "slug": "wellington-gym-day-pass-guide",
+    "title": "Gym Day Passes in Wellington: Where to Train While Visiting",
+    "excerpt": "Compare NZ$15 and NZ$30 casual gym visits around Wellington, plan around reception hours, and find the right club for your trip.",
+    "category": "Destination guide",
+    "publishedAt": "2026-12-21",
+    "readingTime": "4 min read",
+    "metaTitle": "Wellington Gym Day Pass Guide: Prices & Visitor Tips",
+    "metaDescription": "Find casual gym visits in Wellington, NZ, from NZ$15. Compare CBD, Newtown and Miramar options, concession passes and visitor hours.",
+    "destinationPath": "/gyms/new-zealand/wellington",
+    "sections": [
+      {
+        "paragraphs": [
+          "If Wellington is a stop on your New Zealand trip, you do not need to sign up for a weekly membership just to get a workout in. The local term to look for is often “casual visit” or “casual gym pass”.",
+          "We checked the published visitor rates at Jetts, Habit Health and Les Mills on 21 December 2026. A single visit at the nine clubs in our Wellington directory costs NZ$15–30. Prices below are in New Zealand dollars; contact the club before travelling, particularly over the holiday period."
+        ]
+      },
+      {
+        "heading": "Staying near Cuba Street or Te Aro?",
+        "paragraphs": [
+          "Jetts Wellington CBD, on the corner of Cuba and Manners Streets, is a practical budget option with weights, cardio equipment and a functional training area. The chain lists casual entry at NZ$15.",
+          "For a more extensive gym floor, Les Mills Taranaki Street advertises four levels of training, including dedicated heavy-lifting and functional areas. Its published casual entry is NZ$30. Some facilities and group classes may have separate access rules, so ask what the pass covers."
+        ],
+        "links": [
+          {
+            "href": "https://www.jetts.co.nz/clubs/wellington-cbd/",
+            "label": "Jetts Wellington CBD — club details"
+          },
+          {
+            "href": "https://www.lesmills.co.nz/clubs/taranaki-street/",
+            "label": "Les Mills Taranaki Street — club details"
+          }
+        ]
+      },
+      {
+        "heading": "Near Lambton Quay or the waterfront?",
+        "paragraphs": [
+          "At NZ$30, Les Mills Lambton Quay or Habit Health Johnston Street are central alternatives for a weights or cardio session. Habit Health Majestic, at 100 Willis Street, also advertises a 33-metre saltwater pool and recovery facilities. Ask specifically whether pool or sauna access is included in your casual visit before paying."
+        ],
+        "links": [
+          {
+            "href": "https://www.lesmills.co.nz/clubs/lambton-quay/",
+            "label": "Les Mills Lambton Quay"
+          },
+          {
+            "href": "https://www.habithealthgyms.co.nz/gyms/locations/majestic",
+            "label": "Habit Health Majestic — facilities"
+          }
+        ]
+      },
+      {
+        "heading": "Away from the city centre",
+        "paragraphs": [
+          "If you are staying in Newtown, Miramar or Johnsonville, there is a Jetts club in each neighbourhood with the same published NZ$15 casual rate. Habit Health Evans Bay in Kilbirnie is a NZ$30 alternative on the eastern side of the city. Choose based on where you are sleeping or travelling rather than crossing town solely to save a few dollars."
+        ]
+      },
+      {
+        "heading": "One workout or several?",
+        "paragraphs": [
+          "Jetts publishes a five-visit concession at NZ$30. If you plan two visits, that is the same price as two single entries; if you use all five, it works out at NZ$6 per workout. Confirm how long the concession lasts, whether it is sold to overseas visitors and which clubs honour it before buying.",
+          "Les Mills advertises ten visits for NZ$250, compared with NZ$30 a single visit. It makes more sense for a longer stay than for a weekend. Habit Health lists a one-off visit at NZ$30; recurring membership prices should not be confused with visitor passes."
+        ],
+        "links": [
+          {
+            "href": "https://www.jetts.co.nz/clubs/wellington/",
+            "label": "Jetts — official casual and concession rates"
+          },
+          {
+            "href": "https://www.lesmills.co.nz/memberships",
+            "label": "Les Mills — official casual rates"
+          },
+          {
+            "href": "https://www.habithealthgyms.co.nz/join-us",
+            "label": "Habit Health — official casual pass"
+          }
+        ]
+      },
+      {
+        "heading": "The most important detail: staffed hours",
+        "paragraphs": [
+          "Do not confuse 24-hour member access with the hours at which a visitor can buy a pass. Jetts Wellington CBD, for example, lists no staffed hours on Saturdays or Sundays and limited reception on Fridays. If a workout is part of your weekend itinerary, check a club that can admit visitors at your intended time.",
+          "Before leaving your accommodation, confirm reception hours, payment method, whether you need identification or a towel, and whether you can use the showers or any recovery facilities. A short message to the club is usually easier than a wasted journey."
+        ],
+        "bullets": [
+          "Ask: “Hi, I’m visiting Wellington. Can I buy a casual gym pass on [day] at [time]? Is there anything I need to bring?”",
+          "Check Christmas and New Year opening times separately from regular hours."
+        ]
+      },
+      {
+        "heading": "Compare all Wellington gyms",
+        "paragraphs": [
+          "Use the live city directory to compare individual gym locations, confirmed facilities, day-pass prices and links to the gym. We keep the directory and guide separate: the directory helps you pick an exact club, and this guide helps you plan the visit. Prices and policies may change."
+        ],
+        "links": [
+          {
+            "href": "/gyms/new-zealand/wellington",
+            "label": "Compare Wellington gym day passes"
+          },
+          {
+            "href": "/gyms/new-zealand",
+            "label": "Find gyms elsewhere in New Zealand"
+          },
+          {
+            "href": "/blog/how-to-use-a-gym-day-pass-while-traveling",
+            "label": "What to bring for a gym day pass"
+          }
+        ]
+      }
+    ]
+  },
   {
     slug: "how-to-use-a-gym-day-pass-while-traveling",
     title: "How to Use a Gym Day Pass While Traveling",
