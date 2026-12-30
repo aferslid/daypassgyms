@@ -79,8 +79,9 @@ export default async function BlogArticlePage({
     notFound();
   }
 
+  const isSpanish = post.language === "es";
   const relatedPosts: BlogPost[] = blogPosts
-  .filter((p) => p.slug !== post.slug)
+  .filter((p) => p.slug !== post.slug && (p.language ?? "en") === (post.language ?? "en"))
   .slice(0, 3);
 
   const baseUrl = "https://www.daypassgyms.com";
@@ -114,7 +115,7 @@ export default async function BlogArticlePage({
   },
   image: `${baseUrl}/og-image.png`,
   articleSection: post.category,
-  inLanguage: "en",
+  inLanguage: post.language ?? "en",
 };
 
   return (
@@ -126,7 +127,7 @@ export default async function BlogArticlePage({
         }}
         />
 
-        <article>
+        <article lang={post.language ?? "en"}>
         <section className="relative overflow-hidden bg-[#0C0C0C] text-white">
             <div className="relative mx-auto max-w-7xl px-6 py-5">
                 <Header />
@@ -136,7 +137,7 @@ export default async function BlogArticlePage({
                 href="/blog"
                 className="text-sm text-[#999] transition hover:text-white"
               >
-                ← Back to blog
+                {isSpanish ? "← Volver al blog" : "← Back to blog"}
               </Link>
 
               <div className="mt-12 text-[11px] font-bold uppercase tracking-[0.14em] text-[#C8F135]">
@@ -153,7 +154,7 @@ export default async function BlogArticlePage({
 
               <div className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-sm text-[#777]">
                 <span>
-                {new Date(`${post.publishedAt}T00:00:00`).toLocaleDateString("en-US", {
+                {new Date(`${post.publishedAt}T00:00:00`).toLocaleDateString(isSpanish ? "es" : "en-US", {
                     month: "long",
                     day: "numeric",
                     year: "numeric",
@@ -234,15 +235,15 @@ export default async function BlogArticlePage({
                 {relatedPosts.length > 0 && (
                     <>
                     <div className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#7E9700]">
-                        Related guides
+                        {isSpanish ? "Guías relacionadas" : "Related guides"}
                     </div>
 
                     <h2 className="mt-3 text-3xl font-extrabold tracking-[-1px]">
-                        Keep exploring
+                        {isSpanish ? "Sigue explorando" : "Keep exploring"}
                     </h2>
 
                     <p className="mt-3 max-w-2xl text-[#666]">
-                        More travel fitness guides to help you work out while travelling.
+                        {isSpanish ? "Más guías prácticas para entrenar cuando viajas." : "More travel fitness guides to help you work out while travelling."}
                     </p>
 
                     <div className="mt-8 grid gap-5 md:grid-cols-3">
@@ -265,7 +266,7 @@ export default async function BlogArticlePage({
                             </p>
 
                             <div className="mt-6 text-sm font-bold">
-                            Read article →
+                            {isSpanish ? "Leer artículo →" : "Read article →"}
                             </div>
                         </Link>
                         ))}
@@ -279,14 +280,14 @@ export default async function BlogArticlePage({
                     href="/blog"
                     className="inline-flex items-center rounded-[10px] border border-[#DADAD5] bg-white px-5 py-3 text-sm font-bold text-[#111] transition hover:border-[#999]"
                     >
-                    ← More travel guides
+                    {isSpanish ? "← Más guías de viaje" : "← More travel guides"}
                     </Link>
 
                     <Link
                     href="/gyms"
                     className="inline-flex items-center rounded-[10px] bg-[#0C0C0C] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#202020]"
                     >
-                    Browse gyms →
+                    {isSpanish ? "Buscar gimnasios →" : "Browse gyms →"}
                     </Link>
 
                 </div>
@@ -294,24 +295,24 @@ export default async function BlogArticlePage({
 
             <div className="mt-16 rounded-[20px] bg-[#111] p-8 text-white md:p-10">
               <div className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#C8F135]">
-                Ready for your next workout?
+                {isSpanish ? "¿Listo para tu próximo entrenamiento?" : "Ready for your next workout?"}
               </div>
 
               <h2 className="mt-4 text-3xl font-extrabold tracking-[-1px]">
-                Find a gym that welcomes temporary visitors.
+                {isSpanish ? "Encuentra un gimnasio que admita visitas puntuales." : "Find a gym that welcomes temporary visitors."}
               </h2>
 
               <p className="mt-4 max-w-xl leading-7 text-[#999]">
-                Browse gyms by country and city, compare day-pass and weekly-pass
-                prices, and check showers, lockers, Wi-Fi and visitor requirements
-                before you go.
+                {isSpanish
+                  ? "Busca gimnasios por país y ciudad, compara pases diarios y semanales y consulta las duchas, taquillas, Wi-Fi y condiciones de acceso antes de ir."
+                  : "Browse gyms by country and city, compare day-pass and weekly-pass prices, and check showers, lockers, Wi-Fi and visitor requirements before you go."}
               </p>
 
               <Link
                 href="/gyms"
                 className="mt-7 inline-flex rounded-[10px] bg-[#C8F135] px-5 py-3 text-sm font-bold text-[#111] transition hover:bg-[#D7FF45]"
               >
-                Find a gym →
+                {isSpanish ? "Buscar un gimnasio →" : "Find a gym →"}
               </Link>
             </div>
           </div>
@@ -319,24 +320,24 @@ export default async function BlogArticlePage({
           <aside className="h-fit lg:sticky lg:top-8">
             <div className="rounded-[18px] border border-[#DADAD5] bg-white p-6">
               <div className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#999]">
-                Before visiting a gym
+                {isSpanish ? "Antes de ir al gimnasio" : "Before visiting a gym"}
               </div>
 
               <div className="mt-5 space-y-4 text-sm text-[#555]">
                 <div className="border-b border-[#ECECE7] pb-4">
-                  Bring an ID or passport.
+                  {isSpanish ? "Lleva tu documento de identidad o pasaporte." : "Bring an ID or passport."}
                 </div>
 
                 <div className="border-b border-[#ECECE7] pb-4">
-                  Check the staffed hours.
+                  {isSpanish ? "Consulta los horarios de recepción." : "Check the staffed hours."}
                 </div>
 
                 <div className="border-b border-[#ECECE7] pb-4">
-                  Carry a towel.
+                  {isSpanish ? "Lleva una toalla." : "Carry a towel."}
                 </div>
 
                 <div>
-                  Check whether indoor shoes are required.
+                  {isSpanish ? "Comprueba si necesitas calzado de interior." : "Check whether indoor shoes are required."}
                 </div>
               </div>
             </div>

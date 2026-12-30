@@ -1001,6 +1001,14 @@ const relatedCities = Array.from(
                                     {localGuidance && (
                                       <p lang={localGuidance.lang}>
                                         {localGuidance.text}
+                                        {localGuidance.lang === "es" && (
+                                          <>
+                                            {" "}
+                                            <Link href="/blog/gimnasios-con-pase-diario-sin-membresia" className="font-semibold underline underline-offset-2">
+                                              Lee nuestra guía de pases diarios para viajeros.
+                                            </Link>
+                                          </>
+                                        )}
                                       </p>
                                     )}
                                   </div>

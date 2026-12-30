@@ -13,6 +13,7 @@ export type BlogSection = {
 
 export type BlogPost = {
   slug: string;
+  language?: "en" | "es";
   title: string;
   excerpt: string;
   category: string;
@@ -25,6 +26,113 @@ export type BlogPost = {
 };
 
 export const blogPosts: BlogPost[] = [
+  {
+    "slug": "gimnasios-con-pase-diario-sin-membresia",
+    "title": "Gimnasios con pase diario: cómo entrenar sin membresía cuando viajas",
+    "excerpt": "¿Hay un gimnasio donde puedas entrenar hoy sin pagar una mensualidad? Aprende a encontrar entradas por día, comparar pases semanales y evitar sorpresas al llegar.",
+    "category": "Guía de viaje · Español",
+    "language": "es",
+    "publishedAt": "2026-12-21",
+    "readingTime": "5 min de lectura",
+    "metaTitle": "Gimnasios con pase diario: entrena sin membresía",
+    "metaDescription": "Encuentra gimnasios con pase diario o entrada por un día. Compara tarifas, pases semanales y condiciones de acceso en España y Latinoamérica.",
+    "sections": [
+      {
+        "paragraphs": [
+          "Llegas a una ciudad nueva. Tienes una hora libre antes de salir a conocerla y quieres hacer tu entrenamiento habitual. Abres el mapa, ves diez gimnasios cerca y, sin embargo, ninguna ficha te dice si puedes entrar sin contratar un mes entero.",
+          "Para quienes viajamos y queremos mantener una rutina, esa es la pregunta que importa. DayPassGyms nació para facilitar esa búsqueda: encontrar gimnasios que aceptan visitas puntuales y comparar la información antes de salir del alojamiento."
+        ]
+      },
+      {
+        "heading": "¿Qué es un pase diario de gimnasio?",
+        "paragraphs": [
+          "Es una entrada que permite entrenar sin contratar una membresía mensual. Puede ser válida para una sola sesión, unas horas o todo el día, según el gimnasio. No siempre incluye clases, piscina o zona de spa.",
+          "Según el país puedes encontrar distintas expresiones: pase diario, entrada de un día, sesión suelta, pase de un día, visita individual o day pass. En Brasil, busca diária de academia o treino avulso. En España, entrada de día o bono de un día también pueden ayudarte."
+        ]
+      },
+      {
+        "heading": "Encuentra un gimnasio cerca de donde te alojas",
+        "paragraphs": [
+          "Empieza por la ciudad y después por tu barrio. Una sala a diez minutos a pie puede ser más práctica que otra más barata al otro lado de la ciudad. Comprueba en el mapa si la entrada corresponde a la sucursal exacta y no a otra sede de la misma cadena.",
+          "En nuestro directorio puedes consultar el precio, el tipo de pase, la ubicación y las instalaciones conocidas. Si un dato no está confirmado, conviene preguntarlo al gimnasio en lugar de darlo por hecho."
+        ],
+        "links": [
+          {
+            "href": "/gyms",
+            "label": "Buscar gimnasios por ciudad"
+          }
+        ]
+      },
+      {
+        "heading": "Cuánto cuesta entrenar por un día: tres ejemplos",
+        "paragraphs": [
+          "No hay una tarifa universal. En nuestras fichas consultadas el 21 de diciembre de 2026, encontramos ejemplos de 8 PEN en Superfitt GYM en Arequipa, 5 USD antes de impuestos en sucursales Smart Fit de San Salvador y 12 USD antes de impuestos en sucursales Smart Fit de San José. Son precios de establecimientos concretos, no tarifas garantizadas para todas las salas de esas ciudades.",
+          "Consulta la ficha actualizada y confirma las condiciones antes de ir. Ten en cuenta los impuestos, las posibles tasas de registro y si el gimnasio acepta tu método de pago."
+        ],
+        "links": [
+          {
+            "href": "/gyms/peru/arequipa",
+            "label": "Gimnasios en Arequipa, Perú"
+          },
+          {
+            "href": "/gyms/el-salvador/san-salvador",
+            "label": "Gimnasios en San Salvador, El Salvador"
+          },
+          {
+            "href": "/gyms/costa-rica/san-jose",
+            "label": "Gimnasios en San José, Costa Rica"
+          }
+        ]
+      },
+      {
+        "heading": "¿Pase diario o semanal?",
+        "paragraphs": [
+          "Si vas a entrenar una única vez, lo más sencillo suele ser pagar una entrada. Si te quedas varios días y planeas entrenar tres o cuatro veces, pregunta por un pase semanal sin renovación automática.",
+          "Por ejemplo, si una entrada cuesta 10 y un pase de siete días cuesta 30 en la misma moneda, ambos cuestan lo mismo para tres visitas; a partir de la cuarta, el semanal sale mejor. Es un ejemplo de cálculo, no el precio de un gimnasio concreto."
+        ]
+      },
+      {
+        "heading": "Confirma estos detalles antes de salir",
+        "bullets": [
+          "Horario de recepción: una sala abierta 24 horas puede reservar el acceso nocturno a socios.",
+          "Documentación: pregunta si necesitas pasaporte u otro documento de identidad.",
+          "Forma de pago: verifica si aceptan efectivo, tarjeta internacional o pago en línea.",
+          "Equipamiento: si necesitas una máquina concreta, comprueba las fotos o pregunta directamente.",
+          "Instalaciones: consulta si hay duchas, taquillas o casilleros y si debes llevar candado, toalla o calzado limpio.",
+          "Condiciones adicionales: pregunta si la entrada incluye impuestos y si permite salir y volver a entrar."
+        ]
+      },
+      {
+        "heading": "Un mensaje listo para enviar por WhatsApp",
+        "paragraphs": [
+          "Hola, estoy de visita en la ciudad y me gustaría entrenar en su gimnasio. ¿Tienen un pase diario o una entrada por una sesión sin membresía? ¿Cuál es el precio total, cómo puedo pagar y en qué horario puedo acceder? Muchas gracias.",
+          "Si entrenarás varios días, añade: ¿Ofrecen un pase semanal sin contrato ni renovación automática?"
+        ]
+      },
+      {
+        "heading": "¿Y si solo ofrecen una prueba gratuita?",
+        "paragraphs": [
+          "Comprueba si la prueba permite entrenar realmente y si está disponible para viajeros. Algunas promociones son solo para residentes o personas interesadas en hacerse socios. Una visita guiada no equivale a una sesión de entrenamiento. Si el gimnasio no admite visitantes, busca otra sala en el directorio."
+        ]
+      },
+      {
+        "heading": "Tu siguiente entrenamiento, a un paso",
+        "paragraphs": [
+          "El propósito no es organizar todo tu viaje alrededor del gimnasio. Es poder entrenar cuando te apetezca, sabiendo dónde ir, cuánto vas a pagar y qué necesitas llevar. Si descubres que un precio o una condición ha cambiado, puedes avisarnos para ayudar a los próximos viajeros."
+        ],
+        "links": [
+          {
+            "href": "/gyms",
+            "label": "Encontrar un gimnasio con pase diario"
+          },
+          {
+            "href": "/about",
+            "label": "Conocer DayPassGyms"
+          }
+        ]
+      }
+    ]
+  },
   {
     slug: "how-to-use-a-gym-day-pass-while-traveling",
     title: "How to Use a Gym Day Pass While Traveling",

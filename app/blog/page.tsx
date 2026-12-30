@@ -64,6 +64,7 @@ export default function BlogPage() {
           {blogPosts.map((post) => (
             <article
               key={post.slug}
+              lang={post.language ?? "en"}
               className="group flex min-h-[360px] flex-col rounded-[20px] border border-[#DADAD5] bg-white p-7 transition hover:-translate-y-1 hover:border-[#BFC0B8]"
             >
               <p className="w-fit rounded-full bg-[#2F380B] px-3 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-[#C8F135]">
@@ -90,7 +91,7 @@ export default function BlogPage() {
                     href={`/blog/${post.slug}`}
                     className="text-sm font-bold transition group-hover:text-[#789000]"
                   >
-                    Read article →
+                    {post.language === "es" ? "Leer artículo →" : "Read article →"}
                   </Link>
                 </div>
               </div>

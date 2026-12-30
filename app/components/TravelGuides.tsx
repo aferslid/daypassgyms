@@ -12,7 +12,8 @@ export default function TravelGuides({
   description = "Practical advice for finding gyms, using day passes and training while traveling.",
   limit = 3,
 }: TravelGuidesProps) {
-  const guides = [...blogPosts]
+  const guides = blogPosts
+    .filter((post) => (post.language ?? "en") === "en")
     .sort(
       (a, b) =>
         new Date(b.publishedAt).getTime() -
