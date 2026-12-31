@@ -177,6 +177,15 @@ export const CHAINS: Chain[] = [
     requireRecordedChain: true,
   },
   {
+    slug: "the-gym-group",
+    name: "The Gym Group",
+    patterns: ["The Gym Group%"],
+    prefixes: ["the-gym-group"],
+    intro: "Compare The Gym Group day-pass prices across UK clubs, including London, Manchester, Birmingham and Glasgow. Most clubs are open 24 hours, but some have shorter hours. Check each local listing for prices, multi-day passes and visitor access.",
+    allowedCountries: ["GB"],
+    requireRecordedChain: true,
+  },
+  {
     slug: "gymnation",
     name: "GymNation",
     patterns: ["GymNation%"],
