@@ -58,6 +58,22 @@ function priceRange(prices: number[], currency: string) {
   return min === max ? `${amount(min)} ${currency}` : `${amount(min)}–${amount(max)} ${currency}`;
 }
 
+// Targeted search-intent copy for chains with verified visitor policies.
+const visitorSearchCopy: Record<string, { title: string; description: string; answer: string; source: string }> = {
+  "crunch-fitness": {
+    title: "Crunch Fitness Day Pass: Prices & Guest Pass Rules",
+    description: "Crunch Signature charges $35/day for solo non-members in the US. Regular Crunch Fitness prices vary by club. Compare local day passes, guest rules and locations.",
+    answer: "Yes. Crunch Signature's US FAQ lists $35 for a solo non-member, or $25 when accompanied by a Signature member. At regular Crunch Fitness clubs, day-pass prices vary by location. Free trials have separate eligibility rules.",
+    source: "https://www.crunch.com/faq",
+  },
+  "anytime-fitness": {
+    title: "Anytime Fitness Day Pass: Prices & Visitor Rules",
+    description: "Can you train at Anytime Fitness without a membership? Compare local day-pass prices, guest passes, free trials and staffed-hour rules by country and club.",
+    answer: "Yes. Anytime Fitness's US FAQ confirms single-entry passes for visitors. The price is set by the club; arrange your visit during staffed hours. Member 24/7 access and free trials are separate from paid visitor passes.",
+    source: "https://www.anytimefitness.com/faqs/",
+  },
+};
+
 function PriceCell({ prices }: { prices: Map<string, number[]> }) {
   if (!prices.size) return <span className="text-xs text-[#666]">Not recorded</span>;
   return <>{[...prices].map(([currency, values]) => (
@@ -71,9 +87,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const chain = getChain(slug);
   if (!chain) notFound();
+  const searchCopy = visitorSearchCopy[chain.slug];
   return {
-    title: `${chain.name} Day Pass: Prices & Gym Locations`,
-    description: `Compare recorded ${chain.name} day-pass prices by country and club. Find single-visit options, weekly passes, introductory offers and local gym listings on DayPassGyms.`,
+    title: searchCopy?.title ?? `${chain.name} Day Pass: Prices & Gym Locations`,
+    description: searchCopy?.description ?? `Compare recorded ${chain.name} day-pass prices by country and club. Find single-visit options, weekly passes, introductory offers and local gym listings on DayPassGyms.`,
     alternates: { canonical: `/chains/${chain.slug}` },
   };
 }
@@ -86,6 +103,7 @@ export default async function ChainPage({ params }: Props) {
   if (!gyms.length) notFound();
   const groups = groupByCountry(gyms);
   const visitorPolicies = getChainVisitorPolicies(slug);
+  const searchCopy = visitorSearchCopy[chain.slug];
   const paidCount = gyms.filter((gym) => paidPrice(gym) !== null).length;
   const weekCount = gyms.filter((gym) => weekPrice(gym) !== null).length;
   const trialCount = gyms.filter((gym) => gym.free_trial === true).length;
@@ -120,6 +138,12 @@ export default async function ChainPage({ params }: Props) {
         </section>
         <section className="mx-auto max-w-7xl px-6 py-10 text-[#0C0C0C]">
           <h2 className="text-2xl font-extrabold">How much is a {chain.name} day pass?</h2>
+          {searchCopy && (
+            <p className="mt-3 max-w-3xl text-sm leading-relaxed text-[#444]">
+              {searchCopy.answer}{" "}
+              <a href={searchCopy.source} target="_blank" rel="noopener noreferrer" className="font-semibold text-[#354616] underline underline-offset-2">Official visitor policy</a>.
+            </p>
+          )}
           <p className="mt-3 max-w-3xl text-sm leading-relaxed text-[#555]">
             {paidCount > 0
               ? `Paid day-pass prices are recorded at ${countLabel(paidCount)} in ${dayCountries.join(", ")}.`
