@@ -5,12 +5,24 @@ export type ChainVisitorPolicy = {
   access: string;
   details: string;
   sources: readonly (readonly [string, string])[];
+  checkedAt?: string;
   examples?: readonly { label: string; href: string; text: string }[];
 };
 
 export const CHAIN_POLICY_CHECKED_AT = "29 Dec 2026";
 
 const POLICIES: Record<string, readonly ChainVisitorPolicy[]> = {
+  "the-gym-group": [
+    {
+      market: "United Kingdom",
+      access: "One selected club, consecutive days",
+      details: "Choose your club and start date online. The Gym Group advertises 1-, 3- and 5-day visitor passes for unlimited visits to that selected gym during its opening hours, with group classes included. Access is via the PIN sent by email after purchase. The pass expires at 23:59 on the selected day or the last consecutive day, rather than after a rolling 24-hour period. Check the specific club for other short-stay options and opening hours.",
+      checkedAt: "31 Dec 2026",
+      sources: [
+        ["Official day-pass rules", "https://www.thegymgroup.com/gym-memberships/day-passes/"],
+      ],
+    },
+  ],
   "club-lime": [
     {
       "market": "Australia",

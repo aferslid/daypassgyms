@@ -60,6 +60,12 @@ function priceRange(prices: number[], currency: string) {
 
 // Targeted search-intent copy for chains with verified visitor policies.
 const visitorSearchCopy: Record<string, { title: string; description: string; answer: string; source: string }> = {
+  "the-gym-group": {
+    title: "The Gym Group Day Pass: UK Prices & Gym Locations",
+    description: "Compare The Gym Group day-pass prices by UK location, including London. Find 1-day and longer visitor passes, opening hours and entry rules.",
+    answer: "The Gym Group sells day passes without a recurring membership. Its national day-pass page advertises prices from £8.99, but individual club offers may differ. Compare the recorded local prices below before booking.",
+    source: "https://www.thegymgroup.com/gym-memberships/day-passes/",
+  },
   "crunch-fitness": {
     title: "Crunch Fitness Day Pass: Prices & Guest Pass Rules",
     description: "Crunch Signature charges $35/day for solo non-members in the US. Regular Crunch Fitness prices vary by club. Compare local day passes, guest rules and locations.",
@@ -209,7 +215,7 @@ export default async function ChainPage({ params }: Props) {
                   </article>
                 ))}
               </div>
-              <p className="mt-3 text-xs leading-relaxed text-[#555]">Official sources last checked: {CHAIN_POLICY_CHECKED_AT}. Local quotes retain their original dates; confirm current prices and conditions before paying.</p>
+              <p className="mt-3 text-xs leading-relaxed text-[#555]">Official sources last checked: {[...new Set(visitorPolicies.map((policy) => policy.checkedAt ?? CHAIN_POLICY_CHECKED_AT))].join(", ")}. Local quotes retain their original dates; confirm current prices and conditions before paying.</p>
             </section>
           )}
           <h2 id="club-locations" className="mt-12 scroll-mt-4 text-2xl font-extrabold">Find {chain.name} gym locations</h2>
