@@ -12,6 +12,19 @@ export type ChainVisitorPolicy = {
 export const CHAIN_POLICY_CHECKED_AT = "29 Dec 2026";
 
 const POLICIES: Record<string, readonly ChainVisitorPolicy[]> = {
+  "fitx": [
+    {
+      market: "Germany",
+      access: "One entry at any FitX gym in Germany",
+      details: "The €10 Tagespass is purchased in person at reception between 07:00 and 22:00. No advance booking or online purchase is required or offered. It is personal, valid for three years after purchase, and can be redeemed for one visit at any FitX gym in Germany, even if bought at a different location. Once you leave the gym, access expires. Visitors must be at least 14 years old; bring training clothes, a towel and a water bottle. The pass includes the training areas, live classes and sanitary facilities. The separate free trial is only for eligible first-time visitors who have never been FitX members or previously taken a trial.",
+      checkedAt: "1 Jan 2027",
+      sources: [
+        ["Official day-pass FAQ", "https://hilfe.fitx.de/hc/de/articles/29788245307421-Wie-funktioniert-der-FitX-Tagespass"],
+        ["Day-pass facilities and payment", "https://www.fitx.de/neuigkeiten/news/fitx-fuehrt-bundesweit-tagespaesse-ein-training-ohne-vertragsbindung"],
+        ["Free-trial FAQ", "https://hilfe.fitx.de/hc/de/articles/13131639436189-Wie-funktioniert-ein-Probetraining-bei-FitX"],
+      ],
+    },
+  ],
   "the-gym-group": [
     {
       market: "United Kingdom",

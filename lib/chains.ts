@@ -177,6 +177,15 @@ export const CHAINS: Chain[] = [
     requireRecordedChain: true,
   },
   {
+    slug: "fitx",
+    name: "FitX",
+    patterns: ["FitX%"],
+    prefixes: ["fitx"],
+    intro: "Find FitX gyms across Germany, including Berlin, Hamburg, Munich and Düsseldorf. Compare the recorded day-pass prices and check access rules for a workout without a membership.",
+    allowedCountries: ["DE"],
+    requireRecordedChain: true,
+  },
+  {
     slug: "the-gym-group",
     name: "The Gym Group",
     patterns: ["The Gym Group%"],

@@ -60,6 +60,12 @@ function priceRange(prices: number[], currency: string) {
 
 // Targeted search-intent copy for chains with verified visitor policies.
 const visitorSearchCopy: Record<string, { title: string; description: string; answer: string; source: string }> = {
+  "fitx": {
+    title: "FitX Day Pass (Tagespass): €10 & Germany Gym Locations",
+    description: "A FitX Tagespass costs €10 for one visit without a membership. Find FitX gyms in Germany, buying hours, entry rules and free-trial eligibility.",
+    answer: "Yes. FitX offers a €10 day pass (Tagespass) for one workout without a membership at any of its German gyms. Buy it at reception between 07:00 and 22:00; 24-hour member opening does not mean you can purchase a pass at any hour.",
+    source: "https://hilfe.fitx.de/hc/de/articles/29788245307421-Wie-funktioniert-der-FitX-Tagespass",
+  },
   "the-gym-group": {
     title: "The Gym Group Day Pass: UK Prices & Gym Locations",
     description: "Compare The Gym Group day-pass prices by UK location, including London. Find 1-day and longer visitor passes, opening hours and entry rules.",
